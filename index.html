@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
-  <title>Hastane Yönetimi Idle v12</title>
-  <link rel="stylesheet" href="style.css?v=12" />
+  <title>Hastane Yönetimi Idle v13</title>
+  <link rel="stylesheet" href="style.css?v=13" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
   <link rel="manifest" href="manifest.json" />
@@ -32,7 +32,7 @@
       </div>
     </header>
 
-    <!-- Aktif Etkinlik Bandı (Rush Hour / Salgın / VIP) -->
+    <!-- Aktif Etkinlik Bandı -->
     <div id="rush-banner" class="rush-banner hidden">
       <span id="rush-title">🚑 AMBULANS KONVOYU! 2x Gelir</span>
       <strong id="rush-timer">15s</strong>
@@ -65,7 +65,7 @@
       </div>
     </section>
 
-    <!-- Mini Bilgi Şeridi (AP Eklendi) -->
+    <!-- Mini Bilgi Şeridi -->
     <section class="glass-card mini-stats">
       <div>İtibar: <strong id="stat-reputation">40</strong></div>
       <div>Liyakat: <strong id="stat-merit">0</strong></div>
@@ -140,7 +140,7 @@
         <div class="sub-pane active" id="sub-depts">
           <div class="glass-card section-card">
             <h2>Bölüm Yükseltmeleri, Uzmanlaşma & Bakım</h2>
-            <p class="muted">Seviye 3'te uzmanlaşma dalı seçebilir, düşen kondisyonu onarabilirsin.</p>
+            <p class="muted">Seviye 3'te uzmanlaşma seçebilir, x5 toplu yükseltebilir veya onarabilirsin.</p>
             <div id="departments-list" class="card-list"></div>
           </div>
         </div>
@@ -192,16 +192,19 @@
           <button class="sub-tab-btn" data-sub="sub-strategy">Strateji</button>
         </div>
 
-        <!-- YENİ: DERİN ARAŞTIRMA (Ar-Ge) -->
         <div class="sub-pane active" id="sub-research">
           <div class="glass-card section-card">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <h2>🔬 Bilimsel Araştırmalar (Ar-Ge)</h2>
               <span class="sub-info text-purple" id="research-speed-label">Hız: 1.0x</span>
             </div>
-            <p class="muted">Uzman Doktor sayın araştırma hızını +%5 artırır. Çalışmalar çevrimdışı da tamamlanır.</p>
+            <p class="muted" id="passive-ap-label">Pasif AP: +0.0/sn</p>
             <div id="active-research-box"></div>
             <div id="research-list" class="card-list" style="margin-top:10px;"></div>
+          </div>
+          <div class="glass-card section-card">
+            <h2>♻️ Tekrarlanabilir Ar-Ge (AP Harcama)</h2>
+            <div id="repeatable-research-list" class="card-list"></div>
           </div>
         </div>
 
@@ -233,6 +236,11 @@
           </div>
 
           <div class="glass-card section-card">
+            <h2>🚑 Tıbbi Cihaz Kiralama & Filo</h2>
+            <div id="leases-list" class="card-list"></div>
+          </div>
+
+          <div class="glass-card section-card">
             <h2>Tıbbi Sarf Stok</h2>
             <p class="muted" id="stock-market-info"></p>
             <div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill bg-emerald" id="bar-stock" style="width: 100%"></div></div>
@@ -258,11 +266,15 @@
             <div id="stats-summary-box" class="item-card"></div>
           </div>
           <div class="glass-card section-card">
-            <h2>💾 Kayıt Yedekleme</h2>
-            <p class="muted">İlerlemeni kopyalayıp güvenle saklayabilir veya başka cihazda yükleyebilirsin.</p>
+            <h2>🏛️ İdari Yetkiler (Liyakat Harcama)</h2>
+            <div id="perks-list" class="card-list"></div>
+          </div>
+          <div class="glass-card section-card">
+            <h2>💾 Kayıt Yedekleme & Dosya</h2>
             <div class="btn-row" style="margin-top:0;">
-              <button class="btn-secondary" id="btn-export-save">Kaydı Kopyala</button>
-              <button class="btn-outline" id="btn-import-save">Kayıt Yükle</button>
+              <button class="btn-secondary" id="btn-export-save">Kopyala</button>
+              <button class="btn-outline" id="btn-download-save">.json İndir</button>
+              <button class="btn-outline" id="btn-import-save">Yükle</button>
             </div>
           </div>
           <div class="glass-card section-card">
@@ -330,8 +342,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=12"></script>
-  <script src="game.js?v=12"></script>
+  <script src="data.js?v=13"></script>
+  <script src="game.js?v=13"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
