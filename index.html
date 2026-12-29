@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
-  <title>Hastane Yönetimi Idle v11</title>
-  <link rel="stylesheet" href="style.css?v=11" />
+  <title>Hastane Yönetimi Idle v12</title>
+  <link rel="stylesheet" href="style.css?v=12" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
   <link rel="manifest" href="manifest.json" />
@@ -32,9 +32,9 @@
       </div>
     </header>
 
-    <!-- Rush Hour (Ambulans Konvoyu) Bandı -->
+    <!-- Aktif Etkinlik Bandı (Rush Hour / Salgın / VIP) -->
     <div id="rush-banner" class="rush-banner hidden">
-      <span>🚑 AMBULANS KONVOYU! 2x Gelir</span>
+      <span id="rush-title">🚑 AMBULANS KONVOYU! 2x Gelir</span>
       <strong id="rush-timer">15s</strong>
     </div>
 
@@ -65,10 +65,11 @@
       </div>
     </section>
 
-    <!-- Mini Bilgi Şeridi -->
+    <!-- Mini Bilgi Şeridi (AP Eklendi) -->
     <section class="glass-card mini-stats">
       <div>İtibar: <strong id="stat-reputation">40</strong></div>
       <div>Liyakat: <strong id="stat-merit">0</strong></div>
+      <div>AP: <strong class="text-purple" id="stat-ap">0</strong></div>
       <div>Combo: <strong class="text-amber" id="stat-combo">x0</strong></div>
       <div>Holding: <strong class="text-emerald" id="stat-prestige">x1.0</strong></div>
     </section>
@@ -95,7 +96,6 @@
           <div id="triage-container"></div>
         </div>
 
-        <!-- Yeni: Ekip Enerjisi / Vardiya Yorgunluğu -->
         <div class="glass-card section-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <h2>☕ Ekip Enerjisi & Vardiya</h2>
@@ -148,7 +148,7 @@
         <div class="sub-pane" id="sub-staff">
           <div class="glass-card section-card">
             <h2>Personel Kadrosu</h2>
-            <p class="muted">Satın Alma Uzmanı işe aldığında stok %40 altına düşünce otomatik malzeme alır.</p>
+            <p class="muted">Uzman Doktorlar Ar-Ge hızını +%5 artırır. Satın Alma Uzmanı otomatik stok alır.</p>
             <div id="staff-list" class="card-list"></div>
           </div>
         </div>
@@ -186,12 +186,26 @@
       <!-- 4. YÖNETİM -->
       <section class="tab-pane" id="tab-admin">
         <div class="glass-card sub-tabs">
-          <button class="sub-tab-btn active" data-sub="sub-growth">PR & Tech</button>
+          <button class="sub-tab-btn active" data-sub="sub-research">Ar-Ge</button>
+          <button class="sub-tab-btn" data-sub="sub-growth">PR & Tech</button>
           <button class="sub-tab-btn" data-sub="sub-finance">Finans</button>
           <button class="sub-tab-btn" data-sub="sub-strategy">Strateji</button>
         </div>
 
-        <div class="sub-pane active" id="sub-growth">
+        <!-- YENİ: DERİN ARAŞTIRMA (Ar-Ge) -->
+        <div class="sub-pane active" id="sub-research">
+          <div class="glass-card section-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h2>🔬 Bilimsel Araştırmalar (Ar-Ge)</h2>
+              <span class="sub-info text-purple" id="research-speed-label">Hız: 1.0x</span>
+            </div>
+            <p class="muted">Uzman Doktor sayın araştırma hızını +%5 artırır. Çalışmalar çevrimdışı da tamamlanır.</p>
+            <div id="active-research-box"></div>
+            <div id="research-list" class="card-list" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <div class="sub-pane" id="sub-growth">
           <div class="glass-card section-card">
             <h2>İtibar & PR Kampanyaları</h2>
             <div id="pr-list" class="card-list"></div>
@@ -240,6 +254,18 @@
 
         <div class="sub-pane" id="sub-strategy">
           <div class="glass-card section-card">
+            <h2>📊 Hastane İstatistikleri</h2>
+            <div id="stats-summary-box" class="item-card"></div>
+          </div>
+          <div class="glass-card section-card">
+            <h2>💾 Kayıt Yedekleme</h2>
+            <p class="muted">İlerlemeni kopyalayıp güvenle saklayabilir veya başka cihazda yükleyebilirsin.</p>
+            <div class="btn-row" style="margin-top:0;">
+              <button class="btn-secondary" id="btn-export-save">Kaydı Kopyala</button>
+              <button class="btn-outline" id="btn-import-save">Kayıt Yükle</button>
+            </div>
+          </div>
+          <div class="glass-card section-card">
             <h2>Sağlık Holdingi (Prestij)</h2>
             <div id="prestige-container"></div>
           </div>
@@ -284,7 +310,7 @@
     </nav>
   </div>
 
-  <!-- Kriz / İhale Kartı Modalı -->
+  <!-- Kriz / İhale / Şikayet Modalı -->
   <div class="modal-overlay hidden" id="crisis-modal">
     <div class="glass-card modal-box">
       <span class="crisis-badge" id="crisis-category">KRİZ</span>
@@ -304,8 +330,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=11"></script>
-  <script src="game.js?v=11"></script>
+  <script src="data.js?v=12"></script>
+  <script src="game.js?v=12"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
