@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
-  <title>Hastane Yönetimi Idle v9</title>
+  <title>Hastane Yönetimi Idle v10</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
@@ -12,6 +12,8 @@
 </head>
 <body>
   <div id="floating-layer"></div>
+  <!-- Günlük Özet Toast Şeridi -->
+  <div id="toast-bar" class="toast-bar hidden"></div>
 
   <div class="app-container">
     <!-- Üst Başlık -->
@@ -26,9 +28,16 @@
           <span class="label">SANİYELİK</span>
           <span class="value text-emerald" id="stat-per-sec">+0 ₺</span>
         </div>
+        <button class="icon-btn" id="btn-sound" title="Sesi Aç/Kapat">🔊</button>
         <button class="icon-btn" id="btn-reset" title="Oyunu Sıfırla">↺</button>
       </div>
     </header>
+
+    <!-- Rush Hour (Ambulans Konvoyu) Bandı -->
+    <div id="rush-banner" class="rush-banner hidden">
+      <span>🚑 AMBULANS KONVOYU! 2x Gelir</span>
+      <strong id="rush-timer">15s</strong>
+    </div>
 
     <!-- 4 Ana Gösterge -->
     <section class="stats-grid">
@@ -106,17 +115,18 @@
         </div>
       </section>
 
-      <!-- 2. HASTANE (Alt anahtarlı: Bölümler / Personel) -->
+      <!-- 2. HASTANE -->
       <section class="tab-pane" id="tab-hospital">
         <div class="glass-card sub-tabs">
           <button class="sub-tab-btn active" data-sub="sub-depts">Bölümler</button>
           <button class="sub-tab-btn" data-sub="sub-staff">Personel</button>
+          <button class="sub-tab-btn" data-sub="sub-chief">Klinik Şefi</button>
         </div>
 
         <div class="sub-pane active" id="sub-depts">
           <div class="glass-card section-card">
-            <h2>Bölüm Yükseltmeleri</h2>
-            <p class="muted">Her seviye kapasite ve saniyelik geliri kalıcı artırır.</p>
+            <h2>Bölüm Yükseltmeleri & Bakım</h2>
+            <p class="muted">Kondisyonu düşen bölümlere bakım yaparak %100 verimlilik sağla.</p>
             <div id="departments-list" class="card-list"></div>
           </div>
         </div>
@@ -126,6 +136,14 @@
             <h2>Personel Kadrosu</h2>
             <p class="muted">Doktor ve hemşireler gelir ve morali destekler.</p>
             <div id="staff-list" class="card-list"></div>
+          </div>
+        </div>
+
+        <div class="sub-pane" id="sub-chief">
+          <div class="glass-card section-card">
+            <h2>Nöbetçi Klinik Şefi</h2>
+            <p class="muted">Hastanene özel kalıcı bonus verecek bir şef seç.</p>
+            <div id="chiefs-list" class="card-list"></div>
           </div>
         </div>
       </section>
@@ -151,7 +169,7 @@
         </div>
       </section>
 
-      <!-- 4. YÖNETİM (Alt anahtarlı: PR & Tech / Finans / Strateji) -->
+      <!-- 4. YÖNETİM -->
       <section class="tab-pane" id="tab-admin">
         <div class="glass-card sub-tabs">
           <button class="sub-tab-btn active" data-sub="sub-growth">PR & Tech</button>
@@ -167,6 +185,10 @@
           <div class="glass-card section-card">
             <h2>Teknoloji & Akreditasyonlar</h2>
             <div id="techs-list" class="card-list"></div>
+          </div>
+          <div class="glass-card section-card">
+            <h2>🏅 Başarımlar (Kalıcı Bonus)</h2>
+            <div id="achievements-list" class="card-list"></div>
           </div>
         </div>
 
@@ -269,4 +291,3 @@
   </script>
 </body>
 </html>
-
