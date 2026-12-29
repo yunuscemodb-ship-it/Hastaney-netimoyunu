@@ -1,4 +1,4 @@
-// data.js - Hastane Yönetimi Idle Veri Mimarisi (v6)
+// data.js - Hastane Yönetimi Idle Veri Mimarisi (v7)
 
 const GAME_DATA = {
   weekDays: ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
@@ -15,16 +15,17 @@ const GAME_DATA = {
     { id: "r3", name: "Kuzey Eğitim Araştırma", baseScore: 50 }
   ],
 
+  // Harita koordinatlı (x, y) şehirler
   cities: [
-    { id: "izmir", name: "İzmir (Merkez)", region: "Ege", openCost: 0, dailyNet: 0, meritPerDay: 0, repBonus: 0, perk: "Başlangıç hastanen burada." },
-    { id: "ankara", name: "Ankara", region: "İç Anadolu", openCost: 45000, dailyNet: 3200, meritPerDay: 3, repBonus: 4, perk: "Bakanlık yakınlığı: +3 Liyakat/gün." },
-    { id: "bursa", name: "Bursa", region: "Marmara", openCost: 60000, dailyNet: 4800, meritPerDay: 2, repBonus: 3, perk: "Sanayi bölgesi: Düzenli yüksek gelir." },
-    { id: "antalya", name: "Antalya", region: "Akdeniz", openCost: 85000, dailyNet: 7200, meritPerDay: 2, repBonus: 6, perk: "Sağlık turizmi merkezi." },
-    { id: "konya", name: "Konya", region: "İç Anadolu", openCost: 70000, dailyNet: 5400, meritPerDay: 3, repBonus: 3, perk: "Geniş hasta havuzu ve teşvik." },
-    { id: "adana", name: "Adana", region: "Akdeniz", openCost: 90000, dailyNet: 6800, meritPerDay: 2, repBonus: 4, perk: "Bölgesel talep yüksek." },
-    { id: "trabzon", name: "Trabzon", region: "Karadeniz", openCost: 110000, dailyNet: 8500, meritPerDay: 4, repBonus: 5, perk: "Doğu Karadeniz referans merkezi." },
-    { id: "istanbul", name: "İstanbul", region: "Marmara", openCost: 180000, dailyNet: 16500, meritPerDay: 5, repBonus: 10, perk: "En yüksek döner sermaye potansiyeli." },
-    { id: "germany", name: "Almanya (Berlin)", region: "Avrupa", openCost: 320000, dailyNet: 32000, meritPerDay: 8, repBonus: 18, perk: "Uluslararası sağlık zinciri zirvesi!" }
+    { id: "izmir", name: "İzmir (Merkez)", region: "Ege", x: 112, y: 185, openCost: 0, dailyNet: 1500, upgradeBase: 18000, meritPerDay: 1, repBonus: 0, perk: "Ana merkez kampüsün." },
+    { id: "istanbul", name: "İstanbul", region: "Marmara", x: 175, y: 88, openCost: 180000, dailyNet: 16500, upgradeBase: 85000, meritPerDay: 5, repBonus: 10, perk: "En yüksek döner sermaye potansiyeli." },
+    { id: "bursa", name: "Bursa", region: "Marmara", x: 190, y: 128, openCost: 60000, dailyNet: 4800, upgradeBase: 32000, meritPerDay: 2, repBonus: 3, perk: "Sanayi bölgesi: Düzenli yüksek gelir." },
+    { id: "antalya", name: "Antalya", region: "Akdeniz", x: 255, y: 245, openCost: 85000, dailyNet: 7200, upgradeBase: 45000, meritPerDay: 2, repBonus: 6, perk: "Sağlık turizmi merkezi." },
+    { id: "ankara", name: "Ankara", region: "İç Anadolu", x: 315, y: 128, openCost: 45000, dailyNet: 3200, upgradeBase: 26000, meritPerDay: 3, repBonus: 4, perk: "Bakanlık yakınlığı: +3 Liyakat/gün." },
+    { id: "konya", name: "Konya", region: "İç Anadolu", x: 335, y: 208, openCost: 70000, dailyNet: 5400, upgradeBase: 36000, meritPerDay: 3, repBonus: 3, perk: "Geniş hasta havuzu ve teşvik." },
+    { id: "adana", name: "Adana", region: "Akdeniz", x: 445, y: 235, openCost: 90000, dailyNet: 6800, upgradeBase: 48000, meritPerDay: 2, repBonus: 4, perk: "Bölgesel talep yüksek." },
+    { id: "trabzon", name: "Trabzon", region: "Karadeniz", x: 585, y: 92, openCost: 110000, dailyNet: 8500, upgradeBase: 55000, meritPerDay: 4, repBonus: 5, perk: "Doğu Karadeniz referans merkezi." },
+    { id: "germany", name: "Berlin", region: "Avrupa", x: 52, y: 45, openCost: 320000, dailyNet: 32000, upgradeBase: 140000, meritPerDay: 8, repBonus: 18, perk: "Uluslararası sağlık zinciri zirvesi!" }
   ],
 
   tiers: [
@@ -35,14 +36,14 @@ const GAME_DATA = {
   ],
 
   departments: [
-    { id: "polyclinic", name: "Poliklinik Odaları", desc: "Günlük hasta kapasitesini artırır.", baseCost: 12000, costGrowth: 1.48, maxLevel: 10, capacityPerLevel: 16, revPerLevel: 0, dailyCostPerLevel: 220 },
-    { id: "emergency", name: "Acil Servis", desc: "Acil kapasite ve itibar kazandırır.", baseCost: 18000, costGrowth: 1.52, maxLevel: 10, capacityPerLevel: 14, revPerLevel: 25, dailyCostPerLevel: 350 },
-    { id: "lab", name: "Laboratuvar & Radyoloji", desc: "Hasta başına birim geliri artırır.", baseCost: 24000, costGrowth: 1.55, maxLevel: 10, capacityPerLevel: 6, revPerLevel: 50, dailyCostPerLevel: 420 },
-    { id: "surgery", name: "Ameliyathane Bloğu", desc: "Yüksek gelir ve prestij sağlar.", baseCost: 45000, costGrowth: 1.65, maxLevel: 10, capacityPerLevel: 5, revPerLevel: 95, dailyCostPerLevel: 800 },
-    { id: "inpatient", name: "Yataklı Servis & Konfor", desc: "Hasta memnuniyeti ve kapasiteyi artırır.", baseCost: 22000, costGrowth: 1.52, maxLevel: 10, capacityPerLevel: 12, revPerLevel: 20, dailyCostPerLevel: 320 },
-    { id: "icu", name: "Yoğun Bakım Ünitesi (YBÜ)", desc: "Kritik vaka geliri ve yüksek itibar.", baseCost: 52000, costGrowth: 1.65, maxLevel: 8, capacityPerLevel: 4, revPerLevel: 110, dailyCostPerLevel: 950 },
-    { id: "physio", name: "Fizik Tedavi & Rehabilitasyon", desc: "Düzenli hasta akışı ve ek gelir.", baseCost: 28000, costGrowth: 1.55, maxLevel: 8, capacityPerLevel: 8, revPerLevel: 40, dailyCostPerLevel: 300 },
-    { id: "checkup", name: "Check-Up & Sağlık Turizmi", desc: "Yabancı ve VIP hasta geliri sağlar.", baseCost: 60000, costGrowth: 1.7, maxLevel: 6, capacityPerLevel: 6, revPerLevel: 140, dailyCostPerLevel: 700 }
+    { id: "polyclinic", name: "Poliklinik Odaları", desc: "Günlük hasta kapasitesini artırır.", baseCost: 12000, costGrowth: 1.48, maxLevel: 15, capacityPerLevel: 16, revPerLevel: 0, dailyCostPerLevel: 220 },
+    { id: "emergency", name: "Acil Servis", desc: "Acil kapasite ve itibar kazandırır.", baseCost: 18000, costGrowth: 1.52, maxLevel: 15, capacityPerLevel: 14, revPerLevel: 25, dailyCostPerLevel: 350 },
+    { id: "lab", name: "Laboratuvar & Radyoloji", desc: "Hasta başına birim geliri artırır.", baseCost: 24000, costGrowth: 1.55, maxLevel: 15, capacityPerLevel: 6, revPerLevel: 50, dailyCostPerLevel: 420 },
+    { id: "surgery", name: "Ameliyathane Bloğu", desc: "Yüksek gelir ve prestij sağlar.", baseCost: 45000, costGrowth: 1.65, maxLevel: 15, capacityPerLevel: 5, revPerLevel: 95, dailyCostPerLevel: 800 },
+    { id: "inpatient", name: "Yataklı Servis & Konfor", desc: "Hasta memnuniyeti ve kapasiteyi artırır.", baseCost: 22000, costGrowth: 1.52, maxLevel: 15, capacityPerLevel: 12, revPerLevel: 20, dailyCostPerLevel: 320 },
+    { id: "icu", name: "Yoğun Bakım Ünitesi (YBÜ)", desc: "Kritik vaka geliri ve yüksek itibar.", baseCost: 52000, costGrowth: 1.65, maxLevel: 12, capacityPerLevel: 4, revPerLevel: 110, dailyCostPerLevel: 950 },
+    { id: "physio", name: "Fizik Tedavi & Rehabilitasyon", desc: "Düzenli hasta akışı ve ek gelir.", baseCost: 28000, costGrowth: 1.55, maxLevel: 12, capacityPerLevel: 8, revPerLevel: 40, dailyCostPerLevel: 300 },
+    { id: "checkup", name: "Check-Up & Sağlık Turizmi", desc: "Yabancı ve VIP hasta geliri sağlar.", baseCost: 60000, costGrowth: 1.7, maxLevel: 10, capacityPerLevel: 6, revPerLevel: 140, dailyCostPerLevel: 700 }
   ],
 
   prCampaigns: [
@@ -67,7 +68,7 @@ const GAME_DATA = {
 
   missions: [
     { id: "m_poly2", title: "Poliklinik Genişlemesi", desc: "Poliklinik Odalarını Seviye 2 yap.", check: (s) => (s.departments.polyclinic || 1) >= 2, rewardRevolving: 18000, rewardMerit: 25 },
-    { id: "m_branch2", title: "İlk Şubeleşme", desc: "İzmir dışında 1 yeni şehirde şube aç.", check: (s) => (s.ownedCities || ["izmir"]).length >= 2, rewardRevolving: 25000, rewardMerit: 45 },
+    { id: "m_branch2", title: "İlk Şubeleşme", desc: "Haritadan 1 yeni şehirde şube aç.", check: (s) => Object.keys(s.branchLevels || { izmir: 1 }).length >= 2, rewardRevolving: 25000, rewardMerit: 45 },
     { id: "m_pr1", title: "Halkla İlişkiler Adımı", desc: "İtibar puanını 60 üzerine çıkar.", check: (s) => s.reputation >= 60, rewardRevolving: 25000, rewardMerit: 40 },
     { id: "m_tech1", title: "Dijital Sağlık Hamlesi", desc: "En az 1 Teknoloji / Akreditasyon aç.", check: (s) => (s.unlockedTechs || []).length >= 1, rewardRevolving: 30000, rewardMerit: 50 },
     { id: "m_tier1", title: "İlçe Hastanesi Statüsü", desc: "İlçe Devlet Hastanesi sınıfına yüksel.", check: (s) => s.tier >= 1, rewardRevolving: 50000, rewardMerit: 80 }
