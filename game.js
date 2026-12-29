@@ -1,14 +1,15 @@
-// game.js - Hastane Yönetimi Idle Motoru (v6)
+// game.js - Hastane Yönetimi Idle Motoru (v7)
 
-const SAVE_KEY = "hastane_yonetimi_idle_v6";
-const DAY_DURATION_SEC = 10; // 10 saniye = 1 oyun günü
+const SAVE_KEY = "hastane_yonetimi_idle_v7";
+const DAY_DURATION_SEC = 10;
 
-const defaultState = () => ({
+const defaultState = (prestigeCount = 0) => ({
   day: 1,
-  dayProgress: 0, // 0 - DAY_DURATION_SEC arası
+  dayProgress: 0,
   tier: 0,
+  prestigeCount,
   generalBudget: GAME_DATA.tiers[0].baseGeneralBudget,
-  revolvingFund: 35000,
+  revolvingFund: 35000 + prestigeCount * 25000,
   debt: 0,
   creditScore: 25,
   satisfaction: 75,
@@ -18,27 +19,26 @@ const defaultState = () => ({
   stock: 100,
   stockPricePerUnit: 110,
   investRatio: 60,
-  ownedCities: ["izmir"],
+  branchLevels: { izmir: 1 },
+  selectedCityId: "izmir",
   departments: { polyclinic: 1, emergency: 1, lab: 1, surgery: 0, inpatient: 1, icu: 0, physio: 0, checkup: 0 },
   staff: { doctor: 1, nurse: 2, support: 1 },
   unlockedTechs: [],
   claimedMissions: [],
   selectedPolicies: {},
   claimedGrants: [],
-  logs: ["Idle Başhekimlik aktif! Gelirler otomatik akar, ⚡ butonla ekstra hasta bakabilirsin."],
+  logs: [prestigeCount > 0 ? `Holding Seviye ${prestigeCount} başladı! Kalıcı gelir çarpanı: x${(1 + prestigeCount * 0.5).toFixed(1)}` : "v7 Aktif! Şubeler sekmesindeki Türkiye haritasına dokunarak büyü."],
   activeCrisis: null,
   lastTick: Date.now()
 });
 
 let state = loadState();
 let idlePaused = false;
+let gameSpeed = 1; // 1, 2, 5
 
 function formatMoney(num) { return Math.round(num).toLocaleString("tr-TR") + " ₺"; }
 function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
-function saveState() {
-  state.lastTick = Date.now();
-  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-}
+function saveState() { state.lastTick = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
 
 function loadState() {
   try {
@@ -46,8 +46,9 @@ function loadState() {
     if (!raw) return defaultState();
     const p = JSON.parse(raw);
     return {
-      ...defaultState(), ...p,
-      ownedCities: p.ownedCities || ["izmir"],
+      ...defaultState(p.prestigeCount || 0), ...p,
+      branchLevels: p.branchLevels || { izmir: 1 },
+      selectedCityId: p.selectedCityId || "izmir",
       departments: { ...defaultState().departments, ...(p.departments || {}) },
       staff: { ...defaultState().staff, ...(p.staff || {}) },
       unlockedTechs: p.unlockedTechs || [],
@@ -61,6 +62,7 @@ function addLog(msg) {
   if (state.logs.length > 30) state.logs.pop();
 }
 
+function getPrestigeMult() { return 1 + (state.prestigeCount || 0) * 0.5; }
 function getCurrentTier() { return GAME_DATA.tiers[state.tier]; }
 function getSeason() { return GAME_DATA.seasons[Math.floor(((state.day - 1) % 120) / 30)]; }
 function getWeekDay() { return GAME_DATA.weekDays[(state.day - 1) % 7]; }
@@ -71,19 +73,26 @@ function getCreditRating() {
   return current;
 }
 
+function getBranchUpgradeCost(city) {
+  const lvl = state.branchLevels[city.id] || 0;
+  return Math.round(city.upgradeBase * Math.pow(1.45, Math.max(0, lvl - 1)));
+}
+
 function getBranchTotals() {
-  let dailyNet = 0, meritPerDay = 0;
-  for (const cid of state.ownedCities) {
-    const c = GAME_DATA.cities.find(x => x.id === cid);
-    if (!c) continue;
-    dailyNet += c.dailyNet;
+  let dailyNet = 0, meritPerDay = 0, count = 0;
+  for (const c of GAME_DATA.cities) {
+    const lvl = state.branchLevels[c.id] || 0;
+    if (lvl <= 0) continue;
+    count++;
+    dailyNet += c.dailyNet * lvl;
     meritPerDay += c.meritPerDay;
   }
-  return { dailyNet, meritPerDay, count: state.ownedCities.length };
+  return { dailyNet: dailyNet * getPrestigeMult(), meritPerDay, count };
 }
 
 function getLeagueStandings() {
-  const playerScore = Math.round(state.reputation * 0.6 + state.satisfaction * 0.4 + state.tier * 8 + (state.ownedCities.length - 1) * 4);
+  const bCount = Object.keys(state.branchLevels).length;
+  const playerScore = Math.round(state.reputation * 0.6 + state.satisfaction * 0.4 + state.tier * 8 + (bCount - 1) * 4);
   return [
     { name: "Senin Sağlık Grubun", score: playerScore, isPlayer: true },
     ...GAME_DATA.rivals.map(r => ({
@@ -124,7 +133,7 @@ function getHospitalStats() {
 }
 
 function getModifiers() {
-  let revMult = 1, costMult = 1, patMult = 1, dailyMorale = 0, meritPerDay = 2;
+  let revMult = getPrestigeMult(), costMult = 1, patMult = 1, dailyMorale = 0, meritPerDay = 2;
   for (const cat of GAME_DATA.policies) {
     const opt = cat.options.find(o => o.id === state.selectedPolicies[cat.id]);
     if (!opt || !opt.modifiers) continue;
@@ -149,7 +158,6 @@ function getModifiers() {
   return { revMult, costMult, patMult, dailyMorale, meritPerDay };
 }
 
-// Saniyelik otomatik gelir hesabı
 function getIncomePerSec() {
   const mods = getModifiers();
   const hStats = getHospitalStats();
@@ -171,12 +179,11 @@ function getIncomePerSec() {
   };
 }
 
-// Çevrimdışı kazanç
 function applyOfflineEarnings() {
   const now = Date.now();
-  const elapsedSec = Math.min(3600 * 8, Math.floor((now - (state.lastTick || now)) / 1000)); // Maks 8 saat
+  const elapsedSec = Math.min(3600 * 8, Math.floor((now - (state.lastTick || now)) / 1000));
   if (elapsedSec >= 15) {
-    const earned = getIncomePerSec().perSec * elapsedSec * 0.7; // %70 verimlilik
+    const earned = getIncomePerSec().perSec * elapsedSec * 0.7;
     if (earned > 10) {
       state.revolvingFund += earned;
       addLog(`Çevrimdışı kazanç (${Math.floor(elapsedSec / 60)} dk): +${formatMoney(earned)}`);
@@ -191,7 +198,7 @@ function renderTopStats() {
 
   document.getElementById("hospital-tier").textContent = tier.name;
   document.getElementById("calendar-display").textContent = `${getWeekDay()} • ${getSeason().name} • Gün ${state.day}`;
-  document.getElementById("stat-per-sec").textContent = `+${formatMoney(idlePaused ? 0 : inc.perSec)}`;
+  document.getElementById("stat-per-sec").textContent = `+${formatMoney(idlePaused ? 0 : inc.perSec * gameSpeed)}`;
 
   document.getElementById("stat-general-budget").textContent = formatMoney(state.generalBudget);
   document.getElementById("bar-general").style.width = `${clamp((state.generalBudget / tier.baseGeneralBudget) * 100, 0, 100)}%`;
@@ -204,8 +211,8 @@ function renderTopStats() {
 
   document.getElementById("stat-reputation").textContent = Math.round(state.reputation);
   document.getElementById("stat-merit").textContent = Math.round(state.merit);
-  document.getElementById("stat-branches").textContent = state.ownedCities.length;
-  document.getElementById("stat-stock").textContent = Math.round(state.stock);
+  document.getElementById("stat-branches").textContent = Object.keys(state.branchLevels).length;
+  document.getElementById("stat-prestige").textContent = `x${getPrestigeMult().toFixed(1)}`;
   document.getElementById("bar-stock").style.width = `${clamp(state.stock, 0, 100)}%`;
   document.getElementById("bar-day-progress").style.width = `${clamp((state.dayProgress / DAY_DURATION_SEC) * 100, 0, 100)}%`;
 
@@ -216,13 +223,14 @@ function renderTopStats() {
 function renderAll() {
   renderTopStats();
   const priceTag = state.stockPricePerUnit <= 95 ? "📉 İNDİRİMDE!" : (state.stockPricePerUnit >= 150 ? "📈 PAHALI" : "Normal");
-  document.getElementById("stock-market-info").textContent = `Bugünkü birim fiyat: ${state.stockPricePerUnit} ₺ / %1 (${priceTag})`;
+  document.getElementById("stock-market-info").textContent = `Birim fiyat: ${state.stockPricePerUnit} ₺ / %1 (${priceTag}) • Mevcut Stok: %${Math.round(state.stock)}`;
   document.getElementById("revolving-slider").value = state.investRatio;
   document.getElementById("ratio-invest-label").textContent = `%${state.investRatio}`;
   document.getElementById("ratio-bonus-label").textContent = `%${100 - state.investRatio}`;
   document.getElementById("event-log").innerHTML = state.logs.map(m => `<div class="log-item">${m}</div>`).join("");
 
-  renderBranches();
+  renderPrestige();
+  renderMapAndBranches();
   renderPR();
   renderTechs();
   renderRivals();
@@ -236,26 +244,78 @@ function renderAll() {
   renderCrisisModal();
 }
 
-function renderBranches() {
+function renderPrestige() {
+  const reqCash = 500000 * (state.prestigeCount + 1);
+  const reqMerit = 300 * (state.prestigeCount + 1);
+  const canPrestige = state.revolvingFund >= reqCash && state.merit >= reqMerit;
+  document.getElementById("prestige-container").innerHTML = `
+    <div class="item-card">
+      <h3>Holding Seviyesi: ${state.prestigeCount} <span class="text-emerald">(x${getPrestigeMult().toFixed(1)} Gelir)</span></h3>
+      <p>Yeniden yapılanma ile tüm şube ve birimleri sıfırlayıp kalıcı <strong>+%50 Gelir Çarpanı</strong> kazan!</p>
+      <p style="margin-top:4px;">Gereksinim: ${formatMoney(reqCash)} • ${reqMerit} Liyakat</p>
+      <button class="btn-secondary" style="width:100%; margin-top:8px;" ${canPrestige ? "" : "disabled"} onclick="doPrestige()">
+        ${canPrestige ? "Holding Kur (+%50 Kalıcı Bonus)" : "Henüz Yeterli Değil"}
+      </button>
+    </div>`;
+}
+
+function renderMapAndBranches() {
   const bTotals = getBranchTotals();
   document.getElementById("branches-summary").innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <div><strong>Aktif Şube:</strong> ${bTotals.count} / ${GAME_DATA.cities.length}</div>
       <div class="text-emerald"><strong>+${formatMoney(bTotals.dailyNet / DAY_DURATION_SEC)}</strong> / sn</div>
-    </div>
-    <p style="margin-top:4px;">Ekstra Liyakat: <strong>+${bTotals.meritPerDay} / gün</strong></p>`;
+    </div>`;
 
+  // Harita çizgileri (İzmir merkezli ağ)
+  const izmir = GAME_DATA.cities[0];
+  let linksSvg = "";
+  for (const c of GAME_DATA.cities) {
+    if (c.id === "izmir") continue;
+    if ((state.branchLevels[c.id] || 0) > 0) {
+      linksSvg += `<line class="map-link" x1="${izmir.x}" y1="${izmir.y}" x2="${c.x}" y2="${c.y}" />`;
+    }
+  }
+  document.getElementById("map-links").innerHTML = linksSvg;
+
+  // Harita pinleri
+  let pinsSvg = "";
+  for (const c of GAME_DATA.cities) {
+    const lvl = state.branchLevels[c.id] || 0;
+    const isSel = state.selectedCityId === c.id;
+    const fill = lvl > 0 ? "#34d399" : "#64748b";
+    pinsSvg += `
+      <g class="map-pin" onclick="selectCity('${c.id}')">
+        ${isSel ? `<circle class="map-pin-ring" cx="${c.x}" cy="${c.y}" r="14" stroke="#38bdf8" />` : ""}
+        <circle cx="${c.x}" cy="${c.y}" r="${lvl > 0 ? 8 : 6.5}" fill="${fill}" stroke="#0f172a" stroke-width="2" />
+        <text class="map-pin-label" x="${c.x}" y="${c.y - 13}">${c.name.split(" ")[0]}${lvl > 0 ? " L" + lvl : ""}</text>
+      </g>`;
+  }
+  document.getElementById("map-pins").innerHTML = pinsSvg;
+
+  // Seçili şehir kartı
+  const selCity = GAME_DATA.cities.find(x => x.id === state.selectedCityId) || izmir;
+  const selLvl = state.branchLevels[selCity.id] || 0;
+  const upgCost = getBranchUpgradeCost(selCity);
+  document.getElementById("selected-city-card").innerHTML = `
+    <h3>📍 ${selCity.name} <span class="text-blue">(${selCity.region})</span> ${selLvl > 0 ? `— Lv ${selLvl}` : ""}</h3>
+    <p>${selCity.perk}</p>
+    ${selLvl === 0
+      ? `<p style="margin-top:4px;">Açılış Geliri: <strong>+${formatMoney((selCity.dailyNet * getPrestigeMult()) / DAY_DURATION_SEC)}/sn</strong> • İtibar: +${selCity.repBonus}</p>
+         <button class="btn-secondary" style="width:100%; margin-top:8px;" ${state.revolvingFund >= selCity.openCost ? "" : "disabled"} onclick="openBranch('${selCity.id}')">Şube Aç (${formatMoney(selCity.openCost)})</button>`
+      : `<p style="margin-top:4px;">Mevcut Gelir: <strong>+${formatMoney((selCity.dailyNet * selLvl * getPrestigeMult()) / DAY_DURATION_SEC)}/sn</strong></p>
+         <button class="btn-secondary" style="width:100%; margin-top:8px;" ${state.revolvingFund >= upgCost ? "" : "disabled"} onclick="upgradeBranch('${selCity.id}')">Seviye Yükselt → Lv ${selLvl + 1} (${formatMoney(upgCost)})</button>`
+    }`;
+
+  // Alt hızlı liste
   document.getElementById("branches-list").innerHTML = GAME_DATA.cities.map(c => {
-    const owned = state.ownedCities.includes(c.id);
-    const canBuy = !owned && state.revolvingFund >= c.openCost;
+    const lvl = state.branchLevels[c.id] || 0;
     return `
-      <div class="item-card" style="${owned ? "border-color: rgba(52,211,153,0.45);" : ""}">
-        <h3>${c.name} <span class="text-blue">(${c.region})</span> ${owned ? "✅" : ""}</h3>
-        <p>${c.perk}</p>
-        ${c.openCost > 0 ? `<p style="margin-top:4px;">Pasif Gelir: <strong>+${formatMoney(c.dailyNet / DAY_DURATION_SEC)}/sn</strong> • İtibar: +${c.repBonus}</p>` : ""}
-        <button class="${owned ? "btn-outline" : "btn-secondary"}" style="width:100%; margin-top:8px;" ${canBuy ? "" : "disabled"} onclick="openBranch('${c.id}')">
-          ${owned ? "Şube Aktif" : `Şube Aç (${formatMoney(c.openCost)})`}
-        </button>
+      <div class="item-card" style="cursor:pointer; ${state.selectedCityId === c.id ? "border-color:#38bdf8;" : ""}" onclick="selectCity('${c.id}')">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>${c.name} ${lvl > 0 ? `<span class="text-emerald">Lv ${lvl}</span>` : ""}</strong>
+          <span class="${lvl > 0 ? "text-emerald" : "muted"}">${lvl > 0 ? `+${formatMoney((c.dailyNet * lvl * getPrestigeMult()) / DAY_DURATION_SEC)}/sn` : formatMoney(c.openCost)}</span>
+        </div>
       </div>`;
   }).join("");
 }
@@ -265,9 +325,7 @@ function renderPR() {
     <div class="item-card">
       <h3>${c.name}</h3>
       <p>${c.desc} (+${c.rep} İtibar, +${c.sat} Memnuniyet, +${c.merit} Liyakat)</p>
-      <button class="btn-secondary" style="width:100%; margin-top:6px;" ${state.revolvingFund >= c.cost ? "" : "disabled"} onclick="runPR('${c.id}')">
-        Başlat (${formatMoney(c.cost)})
-      </button>
+      <button class="btn-secondary" style="width:100%; margin-top:6px;" ${state.revolvingFund >= c.cost ? "" : "disabled"} onclick="runPR('${c.id}')">Başlat (${formatMoney(c.cost)})</button>
     </div>`).join("");
 }
 
@@ -278,9 +336,7 @@ function renderTechs() {
       <div class="item-card">
         <h3>${t.name} ${owned ? "✅" : ""}</h3>
         <p>${t.desc}</p>
-        <button class="${owned ? "btn-outline" : "btn-secondary"}" style="width:100%; margin-top:6px;" ${!owned && state.revolvingFund >= t.cost ? "" : "disabled"} onclick="buyTech('${t.id}')">
-          ${owned ? "Aktif" : `Satın Al (${formatMoney(t.cost)})`}
-        </button>
+        <button class="${owned ? "btn-outline" : "btn-secondary"}" style="width:100%; margin-top:6px;" ${!owned && state.revolvingFund >= t.cost ? "" : "disabled"} onclick="buyTech('${t.id}')">${owned ? "Aktif" : `Satın Al (${formatMoney(t.cost)})`}</button>
       </div>`;
   }).join("");
 }
@@ -303,12 +359,10 @@ function renderMissions() {
       <div class="item-card">
         <h3>${m.title}</h3>
         <p>${m.desc} (Ödül: +${formatMoney(m.rewardRevolving)}, +${m.rewardMerit} Liyakat)</p>
-        <button class="${done ? "btn-secondary" : "btn-outline"}" style="width:100%; margin-top:6px;" ${done ? "" : "disabled"} onclick="claimMission('${m.id}')">
-          ${done ? "Ödülü Topla!" : "Devam Ediyor..."}
-        </button>
+        <button class="${done ? "btn-secondary" : "btn-outline"}" style="width:100%; margin-top:6px;" ${done ? "" : "disabled"} onclick="claimMission('${m.id}')">${done ? "Ödülü Topla!" : "Devam Ediyor..."}</button>
       </div>`;
   }).join("");
-  document.getElementById("missions-list").innerHTML = html || `<p class="muted">Tüm başlangıç görevlerini tamamladın! 🏆</p>`;
+  document.getElementById("missions-list").innerHTML = html || `<p class="muted">Tüm başlangıç görevleri tamamlandı! Holding kurarak yeni döngüye geçebilirsin. 🏆</p>`;
 }
 
 function renderDepartments() {
@@ -319,9 +373,7 @@ function renderDepartments() {
       <div class="item-card">
         <h3>${d.name} <span class="text-blue">(Lv ${lvl}/${d.maxLevel})</span></h3>
         <p>${d.desc} • Bakım: ${formatMoney(d.dailyCostPerLevel)}/gün</p>
-        <button class="btn-secondary" style="width:100%; margin-top:8px;" ${lvl < d.maxLevel && state.revolvingFund >= cost ? "" : "disabled"} onclick="upgradeDept('${d.id}')">
-          ${lvl >= d.maxLevel ? "Maksimum Seviye" : `Yükselt (${formatMoney(cost)})`}
-        </button>
+        <button class="btn-secondary" style="width:100%; margin-top:8px;" ${lvl < d.maxLevel && state.revolvingFund >= cost ? "" : "disabled"} onclick="upgradeDept('${d.id}')">${lvl >= d.maxLevel ? "Maksimum Seviye" : `Yükselt (${formatMoney(cost)})`}</button>
       </div>`;
   }).join("");
 }
@@ -368,9 +420,7 @@ function renderGrants() {
       <div class="item-card">
         <h3>${g.title}</h3>
         <p>${g.source} (%${Math.round(g.subsidyRatio * 100)} hibe) • Senin Payın: <strong>${formatMoney(cost)}</strong></p>
-        <button class="${owned ? "btn-outline" : "btn-secondary"}" style="width:100%; margin-top:6px;" ${ok ? "" : "disabled"} onclick="claimGrant('${g.id}')">
-          ${owned ? "Tamamlandı ✓" : (ok ? "Başvur ve Kur" : "Şartlar / Bütçe Yetersiz")}
-        </button>
+        <button class="${owned ? "btn-outline" : "btn-secondary"}" style="width:100%; margin-top:6px;" ${ok ? "" : "disabled"} onclick="claimGrant('${g.id}')">${owned ? "Tamamlandı ✓" : (ok ? "Başvur ve Kur" : "Şartlar / Bütçe Yetersiz")}</button>
       </div>`;
   }).join("");
 }
@@ -394,8 +444,6 @@ function renderCrisisModal() {
   document.getElementById("crisis-text").textContent = state.activeCrisis.text;
   document.getElementById("crisis-choices").innerHTML = state.activeCrisis.choices.map((c, i) => `<button class="choice-btn" onclick="resolveCrisis(${i})">${c.label}</button>`).join("");
 }
-
-// --- GERÇEK ZAMANLI IDLE DÖNGÜSÜ ---
 
 function finishDay() {
   const tier = getCurrentTier();
@@ -442,10 +490,10 @@ function finishDay() {
 function gameTick() {
   if (idlePaused || state.activeCrisis) return;
   const inc = getIncomePerSec();
-  state.revolvingFund += inc.perSec;
-  state.dayProgress += 1;
+  state.revolvingFund += inc.perSec * gameSpeed;
+  state.dayProgress += gameSpeed;
   if (state.dayProgress >= DAY_DURATION_SEC) {
-    state.dayProgress = 0;
+    state.dayProgress = state.dayProgress % DAY_DURATION_SEC;
     finishDay();
   } else {
     renderTopStats();
@@ -454,15 +502,43 @@ function gameTick() {
 
 // --- AKSİYONLAR ---
 
+window.selectCity = function(cityId) {
+  state.selectedCityId = cityId;
+  renderMapAndBranches();
+};
+
 window.openBranch = function(cityId) {
   const c = GAME_DATA.cities.find(x => x.id === cityId);
-  if (!c || state.ownedCities.includes(cityId) || state.revolvingFund < c.openCost) return;
+  if (!c || (state.branchLevels[cityId] || 0) > 0 || state.revolvingFund < c.openCost) return;
   state.revolvingFund -= c.openCost;
-  state.ownedCities.push(cityId);
+  state.branchLevels[cityId] = 1;
   state.reputation = clamp(state.reputation + c.repBonus, 0, 100);
   state.merit += 25;
   addLog(`Yeni şube açıldı: ${c.name}!`);
   saveState(); renderAll();
+};
+
+window.upgradeBranch = function(cityId) {
+  const c = GAME_DATA.cities.find(x => x.id === cityId);
+  const lvl = state.branchLevels[cityId] || 0;
+  if (!c || lvl <= 0) return;
+  const cost = getBranchUpgradeCost(c);
+  if (state.revolvingFund < cost) return;
+  state.revolvingFund -= cost;
+  state.branchLevels[cityId] = lvl + 1;
+  state.merit += 8;
+  addLog(`${c.name} şubesi Lv ${lvl + 1} yapıldı!`);
+  saveState(); renderAll();
+};
+
+window.doPrestige = function() {
+  const reqCash = 500000 * (state.prestigeCount + 1);
+  const reqMerit = 300 * (state.prestigeCount + 1);
+  if (state.revolvingFund < reqCash || state.merit < reqMerit) return;
+  if (!confirm("Holding kurularak ilerleme sıfırlanacak ve kalıcı +%50 gelir çarpanı kazanacaksın. Onaylıyor musun?")) return;
+  state = defaultState(state.prestigeCount + 1);
+  saveState();
+  renderAll();
 };
 
 window.runPR = function(id) {
@@ -472,7 +548,7 @@ window.runPR = function(id) {
   state.reputation = clamp(state.reputation + c.rep, 0, 100);
   state.satisfaction = clamp(state.satisfaction + c.sat, 0, 100);
   state.merit += c.merit;
-  addLog(`PR Kampanyası: ${c.name} (+${c.rep} İtibar)!`);
+  addLog(`PR Kampanyası: ${c.name}!`);
   saveState(); renderAll();
 };
 
@@ -483,7 +559,7 @@ window.buyTech = function(id) {
   state.unlockedTechs.push(id);
   state.reputation = clamp(state.reputation + (t.rep || 0), 0, 100);
   state.merit += 30;
-  addLog(`Teknoloji/Akreditasyon açıldı: ${t.name}!`);
+  addLog(`Teknoloji açıldı: ${t.name}!`);
   saveState(); renderAll();
 };
 
@@ -586,10 +662,7 @@ window.selectPolicy = function(catId, optId) {
 document.addEventListener("DOMContentLoaded", () => {
   applyOfflineEarnings();
   renderAll();
-
-  // Saniyede 1 kez otomatik idle kazanç
   setInterval(gameTick, 1000);
-  // 10 saniyede 1 otomatik kayıt
   setInterval(saveState, 10000);
 
   document.getElementById("btn-manual-treat").addEventListener("click", () => {
@@ -598,9 +671,15 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTopStats();
   });
 
+  document.getElementById("btn-speed").addEventListener("click", (e) => {
+    gameSpeed = gameSpeed === 1 ? 2 : (gameSpeed === 2 ? 5 : 1);
+    e.target.textContent = `${gameSpeed}x`;
+    renderTopStats();
+  });
+
   document.getElementById("btn-toggle-idle").addEventListener("click", (e) => {
     idlePaused = !idlePaused;
-    e.target.textContent = idlePaused ? "▶ Devam Et" : "⏸ Duraklat";
+    e.target.textContent = idlePaused ? "▶" : "⏸";
     document.getElementById("shift-status").textContent = idlePaused
       ? "Otomatik işletme duraklatıldı."
       : "Otomatik işletme aktif. Her gün sonunda maaş ve bütçe dengelenir.";
