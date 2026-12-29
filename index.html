@@ -6,7 +6,12 @@
   <meta name="theme-color" content="#090d16" />
   <title>Hastane Yönetimi Simülatörü</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+<link rel="apple-touch-icon" href="icon-512.png" />
+<link rel="manifest" href="manifest.json" />
 </head>
+  
+
 <body>
   <div class="app-container">
     <!-- Üst Başlık ve Hastane Sınıfı -->
@@ -175,5 +180,14 @@
 
   <script src="data.js"></script>
   <script src="game.js"></script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch((err) => {
+        console.log("SW kayıt hatası:", err);
+      });
+    });
+  }
+  </script>
 </body>
 </html>
