@@ -17,6 +17,7 @@
       <div class="header-left">
         <span class="tier-badge" id="hospital-tier">Semt Kliniği / ASM</span>
         <h1 class="app-title">Başhekimlik Paneli</h1>
+        <span class="sub-info" id="calendar-display">Pazartesi • İlkbahar</span>
       </div>
       <div class="header-right">
         <div class="day-counter">
@@ -54,34 +55,54 @@
       </div>
     </section>
 
-    <!-- Alt Bilgiler (İtibar, Liyakat, Kapasite, Borç) -->
+    <!-- Alt Bilgiler -->
     <section class="glass-card mini-stats">
       <div>İtibar: <strong id="stat-reputation">50</strong></div>
       <div>Liyakat: <strong id="stat-merit">0</strong></div>
-      <div>Kapasite: <strong id="stat-capacity">40</strong>/g</div>
+      <div>Stok: <strong id="stat-stock">100</strong>%</div>
       <div>Borç: <strong class="text-red" id="stat-debt">0 ₺</strong></div>
     </section>
 
-    <!-- Gün Atlatma Butonu -->
-    <section class="action-bar">
-      <button class="btn-primary" id="btn-next-day">
-        <span>Günü Tamamla & İlerle</span>
+    <!-- Gün Atlatma Butonları -->
+    <section class="action-bar btn-row" style="margin-top:0;">
+      <button class="btn-primary" id="btn-next-day" style="flex:2;">
+        <span>Günü Tamamla</span>
         <span class="btn-arrow">→</span>
       </button>
+      <button class="btn-secondary" id="btn-fast-5" style="flex:1;">+5 Gün</button>
     </section>
 
     <!-- Sekme İçerikleri -->
     <main class="tab-content">
       <!-- 1. GENEL BAKIŞ -->
       <section class="tab-pane active" id="tab-overview">
+        <!-- Tıbbi Sarf Stok Piyasası -->
+        <div class="glass-card section-card">
+          <h2>Tıbbi Sarf Stok & İhale Piyasası</h2>
+          <p class="muted" id="stock-market-info">Günlük fiyat dalgalanmasını takip et, ucuzken depola.</p>
+          <div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill bg-emerald" id="bar-stock" style="width: 100%"></div></div>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn-secondary" id="btn-buy-stock-25">+%25 Stok Al</button>
+            <button class="btn-outline" id="btn-buy-stock-max">Depoyu Doldur</button>
+          </div>
+        </div>
+
+        <!-- Bakanlık Görevleri -->
         <div class="glass-card section-card">
           <h2>Bakanlık Hedefleri (KPI Görevleri)</h2>
           <div id="missions-list" class="card-list"></div>
         </div>
 
+        <!-- Bölge Rakip Hastaneler Ligi -->
+        <div class="glass-card section-card">
+          <h2>Bölge Hastaneler Sıralaması</h2>
+          <p class="muted">1. sıraya çıkarsan günlük <strong>+%15 ekstra hasta</strong> bonusu alırsın.</p>
+          <div id="rivals-list" class="card-list"></div>
+        </div>
+
+        <!-- Döner Sermaye Slider -->
         <div class="glass-card section-card">
           <h2>Döner Sermaye Dağılımı</h2>
-          <p class="muted">Gelirin yatırım ve personel teşvik (ek ödeme) arasındaki payını ayarla.</p>
           <div class="slider-group">
             <div class="slider-labels">
               <span>Yatırım: <strong id="ratio-invest-label">%60</strong></span>
@@ -91,13 +112,13 @@
           </div>
         </div>
 
+        <!-- Olay Kaydı -->
         <div class="glass-card section-card">
           <h2>Günlük Akış & Olay Kaydı</h2>
-          <div class="log-box" id="event-log">
-            <div class="log-item">Başhekimlik görevine başladın. İyi şanslar!</div>
-          </div>
+          <div class="log-box" id="event-log"></div>
         </div>
 
+        <!-- Sınıf Yükseltme -->
         <div class="glass-card section-card">
           <h2>Hastane Sınıfı Yükseltme</h2>
           <div id="tier-upgrade-container"></div>
@@ -108,13 +129,11 @@
       <section class="tab-pane" id="tab-manage">
         <div class="glass-card section-card">
           <h2>Bölüm & Ekipman Yükseltmeleri</h2>
-          <p class="muted">Birimleri geliştirerek hasta kapasiteni, gelirini (DÜS/DÜM) ve memnuniyeti kalıcı olarak artır.</p>
           <div id="departments-list" class="card-list"></div>
         </div>
 
         <div class="glass-card section-card">
           <h2>Personel Yönetimi (İşe Alım)</h2>
-          <p class="muted">Yeterli doktor ve hemşire olmadan yüksek kapasiteye ulaşamazsın.</p>
           <div id="staff-list" class="card-list"></div>
         </div>
       </section>
@@ -140,13 +159,12 @@
       <section class="tab-pane" id="tab-policies">
         <div class="glass-card section-card">
           <h2>Sağlık Politikaları Ağacı</h2>
-          <p class="muted">Seçtiğin politikalar hastane gelirini, maliyetini ve moralini kalıcı olarak etkiler.</p>
           <div id="policies-list" class="card-list"></div>
         </div>
       </section>
     </main>
 
-    <!-- Alt Sabit Navigasyon (Mobil Uyumlu) -->
+    <!-- Alt Sabit Navigasyon -->
     <nav class="glass-card bottom-nav">
       <button class="nav-btn active" data-tab="tab-overview">
         <span class="nav-icon">🏥</span>
@@ -182,9 +200,7 @@
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.log("SW kayıt hatası:", err);
-        });
+        navigator.serviceWorker.register("./sw.js").catch((err) => console.log(err));
       });
     }
   </script>
