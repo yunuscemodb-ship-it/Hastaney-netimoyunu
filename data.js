@@ -28,7 +28,15 @@ const GAME_DATA = {
     { id: "lease_xray", name: "Mobil Röntgen Filosu", desc: "Düşük ama istikrarlı filo geliri.", cost: 85000, dailyProfit: 1100 },
     { id: "lease_dialysis", name: "Diyaliz Ünitesi", desc: "Orta kademe kiralama geliri.", cost: 210000, dailyProfit: 2900 },
     { id: "lease_ambulance", name: "Bölgesel Ambulans Filosu", desc: "Yüksek kademe sevk filosu.", cost: 480000, dailyProfit: 6800 }
+      microUpgrades: [
+    { id: "mu_triage_pad", name: "Hızlı Triyaj Defteri", desc: "Triyaj ödülü +%4/lv.", baseCost: 3500, growth: 1.28, maxLv: 10, type: "triage", val: 0.04 },
+    { id: "mu_barcode", name: "Barkod Stok Okuyucu", desc: "Günlük stok tüketimi -%6/lv.", baseCost: 4200, growth: 1.28, maxLv: 10, type: "stock", val: 0.06 },
+    { id: "mu_tea_corner", name: "Nöbetçi Çay Ocağı", desc: "Enerji kaybı -%5/lv.", baseCost: 4800, growth: 1.28, maxLv: 10, type: "energy", val: 0.05 },
+    { id: "mu_desk", name: "Ek Muayene Masası", desc: "Manuel hasta bakma +%8/lv.", baseCost: 3800, growth: 1.26, maxLv: 10, type: "click", val: 0.08 },
+    { id: "mu_intern_ap", name: "İntörn Veri Girişi", desc: "Pasif AP +0.02/sn/lv.", baseCost: 6500, growth: 1.30, maxLv: 10, type: "ap", val: 0.02 },
+    { id: "mu_archive_merit", name: "Dijital Arşiv", desc: "Günlük liyakat +%5/lv.", baseCost: 7500, growth: 1.30, maxLv: 10, type: "merit", val: 0.05 }
   ],
+
 
   adminPerks: [
     { id: "perk_night_shift", name: "Gece Nöbeti Teşviki", desc: "Enerji tüketimini %20 azaltır.", meritCost: 90, energyMult: 0.8, revMult: 1.0 },
