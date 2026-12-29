@@ -1,8 +1,8 @@
-// game.js - Hastane Yönetimi Idle Motoru (v8 - Canlı Triyaj)
+// game.js - Hastane Yönetimi Idle Motoru (v9)
 
-const SAVE_KEY = "hastane_yonetimi_idle_v8";
-const DAY_DURATION_SEC = 10;
-const TRIAGE_DURATION = 12; // saniye
+const SAVE_KEY = "hastane_yonetimi_idle_v9";
+const DAY_DURATION_SEC = 20; // Daha dengeli tempo (20 sn = 1 gün)
+const TRIAGE_DURATION = 14;
 
 const defaultState = (prestigeCount = 0) => ({
   day: 1,
@@ -11,32 +11,32 @@ const defaultState = (prestigeCount = 0) => ({
   prestigeCount,
   combo: 0,
   generalBudget: GAME_DATA.tiers[0].baseGeneralBudget,
-  revolvingFund: 35000 + prestigeCount * 25000,
+  revolvingFund: 15000 + prestigeCount * 20000,
   debt: 0,
-  creditScore: 25,
-  satisfaction: 75,
-  morale: 80,
-  reputation: 50,
+  creditScore: 20,
+  satisfaction: 70,
+  morale: 75,
+  reputation: 40,
   merit: 0,
   stock: 100,
   stockPricePerUnit: 110,
   investRatio: 60,
   branchLevels: { izmir: 1 },
   selectedCityId: "izmir",
-  departments: { polyclinic: 1, emergency: 1, lab: 1, surgery: 0, inpatient: 1, icu: 0, physio: 0, checkup: 0 },
+  departments: { polyclinic: 1, emergency: 1, lab: 0, inpatient: 0, surgery: 0, icu: 0, physio: 0, checkup: 0 },
   staff: { doctor: 1, nurse: 2, support: 1 },
   unlockedTechs: [],
   claimedMissions: [],
   selectedPolicies: {},
   claimedGrants: [],
-  logs: ["v8 Aktif! Genel sekmesindeki Canlı Triyaj vakalarını çözerek Combo ve yüksek bonus kazan!"],
+  logs: ["Başhekimlik görevine başladın. Hedef: İlçe Devlet Hastanesi'ne yükselip Harita'yı aç!"],
   activeCrisis: null,
   lastTick: Date.now()
 });
 
 let state = loadState();
 let idlePaused = false;
-let gameSpeed = 1;
+let gameSpeed = 1; // 1, 2, 3
 let activeCase = null;
 let caseTimer = TRIAGE_DURATION;
 
@@ -64,7 +64,7 @@ function loadState() {
 
 function addLog(msg) {
   state.logs.unshift(`Gün ${state.day}: ${msg}`);
-  if (state.logs.length > 30) state.logs.pop();
+  if (state.logs.length > 25) state.logs.pop();
 }
 
 function spawnFloat(text, color = "#34d399", x = window.innerWidth / 2, y = window.innerHeight * 0.42) {
@@ -88,7 +88,7 @@ function spawnNewCase() {
 }
 
 function getPrestigeMult() { return 1 + (state.prestigeCount || 0) * 0.5; }
-function getComboMult() { return Math.min(2.5, 1 + (state.combo || 0) * 0.15); }
+function getComboMult() { return Math.min(2.2, 1 + (state.combo || 0) * 0.1); }
 function getCurrentTier() { return GAME_DATA.tiers[state.tier]; }
 function getSeason() { return GAME_DATA.seasons[Math.floor(((state.day - 1) % 120) / 30)]; }
 function getWeekDay() { return GAME_DATA.weekDays[(state.day - 1) % 7]; }
@@ -101,7 +101,7 @@ function getCreditRating() {
 
 function getBranchUpgradeCost(city) {
   const lvl = state.branchLevels[city.id] || 0;
-  return Math.round(city.upgradeBase * Math.pow(1.45, Math.max(0, lvl - 1)));
+  return Math.round(city.upgradeBase * Math.pow(1.55, Math.max(0, lvl - 1)));
 }
 
 function getBranchTotals() {
@@ -151,7 +151,7 @@ function getHospitalStats() {
     staffMorale += count * s.moraleEffect;
   }
   return {
-    totalCapacity: Math.min(tier.dailyPatientsBase + deptCap, 20 + staffCap),
+    totalCapacity: Math.min(tier.dailyPatientsBase + deptCap, 16 + staffCap),
     revPerPatient: tier.baseRevenuePerPatient + deptRev + staffRev,
     extraDailyCost: deptCost + staffCost,
     staffMorale
@@ -159,7 +159,7 @@ function getHospitalStats() {
 }
 
 function getModifiers() {
-  let revMult = getPrestigeMult(), costMult = 1, patMult = 1, dailyMorale = 0, meritPerDay = 2;
+  let revMult = getPrestigeMult(), costMult = 1, patMult = 1, dailyMorale = 0, meritPerDay = 1;
   for (const cat of GAME_DATA.policies) {
     const opt = cat.options.find(o => o.id === state.selectedPolicies[cat.id]);
     if (!opt || !opt.modifiers) continue;
@@ -192,8 +192,8 @@ function getIncomePerSec() {
   const dayName = getWeekDay();
   const isFirst = getLeagueStandings()[0].isPlayer;
 
-  const dayMult = dayName === "Pazartesi" ? 1.25 : (dayName === "Cumartesi" || dayName === "Pazar" ? 0.85 : 1.0);
-  const satFactor = 0.75 + (state.satisfaction / 100) * 0.6;
+  const dayMult = dayName === "Pazartesi" ? 1.2 : (dayName === "Cumartesi" || dayName === "Pazar" ? 0.85 : 1.0);
+  const satFactor = 0.7 + (state.satisfaction / 100) * 0.5;
   const dailyPatients = hStats.totalCapacity * satFactor * mods.patMult * season.patMult * dayMult * (isFirst ? 1.15 : 1);
   const dailyGross = dailyPatients * hStats.revPerPatient * mods.revMult * season.revMult;
   const dailyInvestShare = dailyGross * (state.investRatio / 100) + bTotals.dailyNet;
@@ -207,9 +207,9 @@ function getIncomePerSec() {
 
 function applyOfflineEarnings() {
   const now = Date.now();
-  const elapsedSec = Math.min(3600 * 8, Math.floor((now - (state.lastTick || now)) / 1000));
-  if (elapsedSec >= 15) {
-    const earned = getIncomePerSec().perSec * elapsedSec * 0.7;
+  const elapsedSec = Math.min(3600 * 6, Math.floor((now - (state.lastTick || now)) / 1000));
+  if (elapsedSec >= 30) {
+    const earned = getIncomePerSec().perSec * elapsedSec * 0.5;
     if (earned > 10) {
       state.revolvingFund += earned;
       addLog(`Çevrimdışı kazanç (${Math.floor(elapsedSec / 60)} dk): +${formatMoney(earned)}`);
@@ -225,12 +225,13 @@ function renderTriage() {
 
   const pct = clamp((caseTimer / TRIAGE_DURATION) * 100, 0, 100);
   const barColor = pct > 50 ? "bg-emerald" : (pct > 25 ? "bg-amber" : "bg-red");
+  const reward = activeCase.reward * (1 + state.tier * 0.5) * getPrestigeMult() * getComboMult();
 
   el.innerHTML = `
     <div class="triage-case">
       <div class="triage-header">
         <span class="triage-title">${activeCase.title}</span>
-        <span class="text-emerald" style="font-size:0.82rem; font-weight:700;">+${formatMoney(activeCase.reward * getPrestigeMult() * getComboMult())}</span>
+        <span class="text-emerald" style="font-size:0.82rem; font-weight:700;">+${formatMoney(reward)}</span>
       </div>
       <p class="triage-desc">${activeCase.desc}</p>
       <div class="progress-bar"><div class="progress-fill ${barColor}" style="width:${pct}%"></div></div>
@@ -275,7 +276,7 @@ function renderAll() {
   renderTopStats();
   renderTriage();
   const priceTag = state.stockPricePerUnit <= 95 ? "📉 İNDİRİMDE!" : (state.stockPricePerUnit >= 150 ? "📈 PAHALI" : "Normal");
-  document.getElementById("stock-market-info").textContent = `Birim fiyat: ${state.stockPricePerUnit} ₺ / %1 (${priceTag}) • Mevcut Stok: %${Math.round(state.stock)}`;
+  document.getElementById("stock-market-info").textContent = `Fiyat: ${state.stockPricePerUnit} ₺ / %1 (${priceTag}) • Stok: %${Math.round(state.stock)}`;
   document.getElementById("revolving-slider").value = state.investRatio;
   document.getElementById("ratio-invest-label").textContent = `%${state.investRatio}`;
   document.getElementById("ratio-bonus-label").textContent = `%${100 - state.investRatio}`;
@@ -297,21 +298,30 @@ function renderAll() {
 }
 
 function renderPrestige() {
-  const reqCash = 500000 * (state.prestigeCount + 1);
-  const reqMerit = 300 * (state.prestigeCount + 1);
-  const canPrestige = state.revolvingFund >= reqCash && state.merit >= reqMerit;
+  const reqCash = 750000 * (state.prestigeCount + 1);
+  const reqMerit = 400 * (state.prestigeCount + 1);
+  const canPrestige = state.tier >= 2 && state.revolvingFund >= reqCash && state.merit >= reqMerit;
   document.getElementById("prestige-container").innerHTML = `
     <div class="item-card">
-      <h3>Holding Seviyesi: ${state.prestigeCount} <span class="text-emerald">(x${getPrestigeMult().toFixed(1)} Gelir)</span></h3>
-      <p>Yeniden yapılanma ile tüm şube ve birimleri sıfırlayıp kalıcı <strong>+%50 Gelir Çarpanı</strong> kazan!</p>
-      <p style="margin-top:4px;">Gereksinim: ${formatMoney(reqCash)} • ${reqMerit} Liyakat</p>
+      <h3>Holding Seviyesi: ${state.prestigeCount} <span class="text-emerald">(x${getPrestigeMult().toFixed(1)})</span></h3>
+      <p>Şart: Bölge Hastanesi (Tier 2), ${formatMoney(reqCash)} ve ${reqMerit} Liyakat.</p>
       <button class="btn-secondary" style="width:100%; margin-top:8px;" ${canPrestige ? "" : "disabled"} onclick="doPrestige()">
-        ${canPrestige ? "Holding Kur (+%50 Kalıcı Bonus)" : "Henüz Yeterli Değil"}
+        ${canPrestige ? "Holding Kur (+%50 Kalıcı)" : "Kilitli"}
       </button>
     </div>`;
 }
 
 function renderMapAndBranches() {
+  const lockMsg = document.getElementById("branches-lock-msg");
+  const area = document.getElementById("branches-unlocked-area");
+  if (state.tier < 1) {
+    lockMsg.innerHTML = `<div class="item-card"><p>🔒 <strong>Harita & Şubeleşme</strong>, <strong>İlçe Devlet Hastanesi</strong> (Tier 1) sınıfına ulaştığında açılır. (Şu anki İtibar: ${Math.round(state.reputation)}/55 • Liyakat: ${Math.round(state.merit)}/100)</p></div>`;
+    area.style.display = "none";
+    return;
+  }
+  lockMsg.innerHTML = "";
+  area.style.display = "block";
+
   const bTotals = getBranchTotals();
   document.getElementById("branches-summary").innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -350,29 +360,18 @@ function renderMapAndBranches() {
     <h3>📍 ${selCity.name} <span class="text-blue">(${selCity.region})</span> ${selLvl > 0 ? `— Lv ${selLvl}` : ""}</h3>
     <p>${selCity.perk}</p>
     ${selLvl === 0
-      ? `<p style="margin-top:4px;">Açılış Geliri: <strong>+${formatMoney((selCity.dailyNet * getPrestigeMult()) / DAY_DURATION_SEC)}/sn</strong> • İtibar: +${selCity.repBonus}</p>
+      ? `<p style="margin-top:4px;">Gelir: <strong>+${formatMoney((selCity.dailyNet * getPrestigeMult()) / DAY_DURATION_SEC)}/sn</strong> • İtibar: +${selCity.repBonus}</p>
          <button class="btn-secondary" style="width:100%; margin-top:8px;" ${state.revolvingFund >= selCity.openCost ? "" : "disabled"} onclick="openBranch('${selCity.id}')">Şube Aç (${formatMoney(selCity.openCost)})</button>`
-      : `<p style="margin-top:4px;">Mevcut Gelir: <strong>+${formatMoney((selCity.dailyNet * selLvl * getPrestigeMult()) / DAY_DURATION_SEC)}/sn</strong></p>
-         <button class="btn-secondary" style="width:100%; margin-top:8px;" ${state.revolvingFund >= upgCost ? "" : "disabled"} onclick="upgradeBranch('${selCity.id}')">Seviye Yükselt → Lv ${selLvl + 1} (${formatMoney(upgCost)})</button>`
+      : `<p style="margin-top:4px;">Gelir: <strong>+${formatMoney((selCity.dailyNet * selLvl * getPrestigeMult()) / DAY_DURATION_SEC)}/sn</strong></p>
+         <button class="btn-secondary" style="width:100%; margin-top:8px;" ${state.revolvingFund >= upgCost ? "" : "disabled"} onclick="upgradeBranch('${selCity.id}')">Yükselt → Lv ${selLvl + 1} (${formatMoney(upgCost)})</button>`
     }`;
-
-  document.getElementById("branches-list").innerHTML = GAME_DATA.cities.map(c => {
-    const lvl = state.branchLevels[c.id] || 0;
-    return `
-      <div class="item-card" style="cursor:pointer; ${state.selectedCityId === c.id ? "border-color:#38bdf8;" : ""}" onclick="selectCity('${c.id}')">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong>${c.name} ${lvl > 0 ? `<span class="text-emerald">Lv ${lvl}</span>` : ""}</strong>
-          <span class="${lvl > 0 ? "text-emerald" : "muted"}">${lvl > 0 ? `+${formatMoney((c.dailyNet * lvl * getPrestigeMult()) / DAY_DURATION_SEC)}/sn` : formatMoney(c.openCost)}</span>
-        </div>
-      </div>`;
-  }).join("");
 }
 
 function renderPR() {
   document.getElementById("pr-list").innerHTML = GAME_DATA.prCampaigns.map(c => `
     <div class="item-card">
       <h3>${c.name}</h3>
-      <p>${c.desc} (+${c.rep} İtibar, +${c.sat} Memnuniyet, +${c.merit} Liyakat)</p>
+      <p>${c.desc} (+${c.rep} İtibar, +${c.merit} Liyakat)</p>
       <button class="btn-secondary" style="width:100%; margin-top:6px;" ${state.revolvingFund >= c.cost ? "" : "disabled"} onclick="runPR('${c.id}')">Başlat (${formatMoney(c.cost)})</button>
     </div>`).join("");
 }
@@ -380,11 +379,12 @@ function renderPR() {
 function renderTechs() {
   document.getElementById("techs-list").innerHTML = GAME_DATA.technologies.map(t => {
     const owned = state.unlockedTechs.includes(t.id);
+    const unlocked = state.tier >= (t.minTier || 0);
     return `
       <div class="item-card">
-        <h3>${t.name} ${owned ? "✅" : ""}</h3>
-        <p>${t.desc}</p>
-        <button class="${owned ? "btn-outline" : "btn-secondary"}" style="width:100%; margin-top:6px;" ${!owned && state.revolvingFund >= t.cost ? "" : "disabled"} onclick="buyTech('${t.id}')">${owned ? "Aktif" : `Satın Al (${formatMoney(t.cost)})`}</button>
+        <h3>${t.name} ${owned ? "✅" : (!unlocked ? "🔒" : "")}</h3>
+        <p>${t.desc} ${!unlocked ? `(Tier ${t.minTier} gerekir)` : ""}</p>
+        <button class="${owned ? "btn-outline" : "btn-secondary"}" style="width:100%; margin-top:6px;" ${!owned && unlocked && state.revolvingFund >= t.cost ? "" : "disabled"} onclick="buyTech('${t.id}')">${owned ? "Aktif" : (!unlocked ? "Kilitli" : `Satın Al (${formatMoney(t.cost)})`)}</button>
       </div>`;
   }).join("");
 }
@@ -400,17 +400,18 @@ function renderRivals() {
 }
 
 function renderMissions() {
-  const html = GAME_DATA.missions.map(m => {
-    if (state.claimedMissions.includes(m.id)) return "";
-    const done = m.check(state);
-    return `
-      <div class="item-card">
-        <h3>${m.title}</h3>
-        <p>${m.desc} (Ödül: +${formatMoney(m.rewardRevolving)}, +${m.rewardMerit} Liyakat)</p>
-        <button class="${done ? "btn-secondary" : "btn-outline"}" style="width:100%; margin-top:6px;" ${done ? "" : "disabled"} onclick="claimMission('${m.id}')">${done ? "Ödülü Topla!" : "Devam Ediyor..."}</button>
-      </div>`;
-  }).join("");
-  document.getElementById("missions-list").innerHTML = html || `<p class="muted">Tüm başlangıç görevleri tamamlandı! Holding kurarak yeni döngüye geçebilirsin. 🏆</p>`;
+  const pending = GAME_DATA.missions.filter(m => !state.claimedMissions.includes(m.id)).slice(0, 2);
+  document.getElementById("missions-list").innerHTML = pending.length
+    ? pending.map(m => {
+        const done = m.check(state);
+        return `
+          <div class="item-card">
+            <h3>${m.title}</h3>
+            <p>${m.desc} (Ödül: +${formatMoney(m.rewardRevolving)}, +${m.rewardMerit} Liyakat)</p>
+            <button class="${done ? "btn-secondary" : "btn-outline"}" style="width:100%; margin-top:6px;" ${done ? "" : "disabled"} onclick="claimMission('${m.id}')">${done ? "Ödülü Topla!" : "Devam Ediyor..."}</button>
+          </div>`;
+      }).join("")
+    : `<p class="muted">Tüm ana hedefler tamamlandı! 🏆</p>`;
 }
 
 function renderDepartments() {
@@ -420,8 +421,8 @@ function renderDepartments() {
     return `
       <div class="item-card">
         <h3>${d.name} <span class="text-blue">(Lv ${lvl}/${d.maxLevel})</span></h3>
-        <p>${d.desc} • Bakım: ${formatMoney(d.dailyCostPerLevel)}/gün</p>
-        <button class="btn-secondary" style="width:100%; margin-top:8px;" ${lvl < d.maxLevel && state.revolvingFund >= cost ? "" : "disabled"} onclick="upgradeDept('${d.id}')">${lvl >= d.maxLevel ? "Maksimum Seviye" : `Yükselt (${formatMoney(cost)})`}</button>
+        <p>${d.desc}</p>
+        <button class="btn-secondary" style="width:100%; margin-top:8px;" ${lvl < d.maxLevel && state.revolvingFund >= cost ? "" : "disabled"} onclick="upgradeDept('${d.id}')">${lvl >= d.maxLevel ? "Maksimum" : `Yükselt (${formatMoney(cost)})`}</button>
       </div>`;
   }).join("");
 }
@@ -431,7 +432,7 @@ function renderStaff() {
     const count = state.staff[s.id] || 0;
     return `
       <div class="item-card">
-        <h3>${s.name} <span class="text-emerald">(${count} Kişi)</span></h3>
+        <h3>${s.name} <span class="text-emerald">(${count})</span></h3>
         <p>${s.desc} • Maaş: ${formatMoney(s.dailySalary)}/gün</p>
         <div class="btn-row">
           <button class="btn-secondary" ${state.revolvingFund >= s.hireCost ? "" : "disabled"} onclick="hireStaff('${s.id}')">İşe Al (${formatMoney(s.hireCost)})</button>
@@ -448,15 +449,16 @@ function renderTierUpgrade() {
   const ok = state.reputation >= next.minReputation && state.merit >= next.minMerit;
   el.innerHTML = `
     <div class="item-card">
-      <h3>Sonraki Sınıf: ${next.name}</h3>
-      <p>Gereksinim: İtibar ${next.minReputation} • Liyakat ${next.minMerit}</p>
+      <h3>${next.name}</h3>
+      <p>İtibar ${Math.round(state.reputation)}/${next.minReputation} • Liyakat ${Math.round(state.merit)}/${next.minMerit}</p>
+      <p style="margin-top:3px; color:var(--blue);">Açılacak: ${next.unlocks}</p>
       <button class="btn-secondary" style="width:100%; margin-top:8px;" ${ok ? "" : "disabled"} onclick="upgradeTier()">${ok ? "Sınıf Atla!" : "Şartlar Yetersiz"}</button>
     </div>`;
 }
 
 function renderBank() {
   const r = getCreditRating();
-  document.getElementById("bank-status").innerHTML = `<div class="item-card"><h3>Kredi Notu: ${r.grade} — ${r.label}</h3><p>Skor: ${Math.round(state.creditScore)}/100 • Borç: <strong>${formatMoney(state.debt)}</strong> • Faiz: %${Math.round(r.interestRate * 100)} • Limit: ${formatMoney(r.maxLoan)}</p></div>`;
+  document.getElementById("bank-status").innerHTML = `<div class="item-card"><h3>Not: ${r.grade} — ${r.label}</h3><p>Borç: <strong>${formatMoney(state.debt)}</strong> • Faiz: %${Math.round(r.interestRate * 100)} • Limit: ${formatMoney(r.maxLoan)}</p></div>`;
 }
 
 function renderGrants() {
@@ -467,8 +469,8 @@ function renderGrants() {
     return `
       <div class="item-card">
         <h3>${g.title}</h3>
-        <p>${g.source} (%${Math.round(g.subsidyRatio * 100)} hibe) • Senin Payın: <strong>${formatMoney(cost)}</strong></p>
-        <button class="${owned ? "btn-outline" : "btn-secondary"}" style="width:100%; margin-top:6px;" ${ok ? "" : "disabled"} onclick="claimGrant('${g.id}')">${owned ? "Tamamlandı ✓" : (ok ? "Başvur ve Kur" : "Şartlar / Bütçe Yetersiz")}</button>
+        <p>${g.source} (%${Math.round(g.subsidyRatio * 100)} hibe) • Payın: <strong>${formatMoney(cost)}</strong></p>
+        <button class="${owned ? "btn-outline" : "btn-secondary"}" style="width:100%; margin-top:6px;" ${ok ? "" : "disabled"} onclick="claimGrant('${g.id}')">${owned ? "Tamamlandı ✓" : (ok ? "Başvur" : "Kilitli / Bütçe Yetersiz")}</button>
       </div>`;
   }).join("");
 }
@@ -508,7 +510,7 @@ function finishDay() {
   if (state.stock <= 0) {
     state.satisfaction = clamp(state.satisfaction - 4, 0, 100);
     state.reputation = clamp(state.reputation - 2, 0, 100);
-    addLog("DİKKAT: Tıbbi sarf stoğu bitti!");
+    addLog("DİKKAT: Stok bitti!");
   }
   state.stockPricePerUnit = Math.round(70 + Math.random() * 100);
 
@@ -517,15 +519,15 @@ function finishDay() {
   if (state.debt > 0) state.revolvingFund -= (state.debt * rating.interestRate) / 365;
 
   state.morale = clamp(state.morale + moraleChange, 0, 100);
-  state.satisfaction = clamp(state.satisfaction + (state.morale > 55 ? 1 : -0.8), 0, 100);
-  state.reputation = clamp(state.reputation + (state.satisfaction > 65 ? 1.2 : 0), 0, 100);
+  state.satisfaction = clamp(state.satisfaction + (state.morale > 55 ? 0.8 : -0.8), 0, 100);
+  state.reputation = clamp(state.reputation + (state.satisfaction > 68 ? 0.6 : 0), 0, 100);
   state.merit += mods.meritPerDay + bTotals.meritPerDay;
   if (state.revolvingFund > 0 && state.debt === 0) state.creditScore = clamp(state.creditScore + 1, 0, 100);
 
   state.day += 1;
   if (state.day % 30 === 1) {
     state.generalBudget = tier.baseGeneralBudget;
-    addLog(`Yeni dönem! Genel Bütçe yenilendi: ${formatMoney(tier.baseGeneralBudget)}`);
+    addLog(`Yeni dönem! Genel Bütçe yenilendi.`);
   }
 
   if (Math.random() < 0.08) {
@@ -541,7 +543,6 @@ function gameTick() {
   state.revolvingFund += inc.perSec * gameSpeed;
   state.dayProgress += gameSpeed;
 
-  // Triyaj sayacı
   if (activeCase) {
     caseTimer -= 1;
     if (caseTimer <= 0) {
@@ -571,11 +572,11 @@ window.handleTriage = function(choice, ev) {
 
   if (choice === activeCase.correct) {
     state.combo += 1;
-    const reward = activeCase.reward * getPrestigeMult() * getComboMult();
+    const reward = activeCase.reward * (1 + state.tier * 0.5) * getPrestigeMult() * getComboMult();
     state.revolvingFund += reward;
     state.reputation = clamp(state.reputation + activeCase.rep, 0, 100);
-    state.satisfaction = clamp(state.satisfaction + 1.5, 0, 100);
-    state.merit += 4;
+    state.satisfaction = clamp(state.satisfaction + 1, 0, 100);
+    state.merit += 3;
     spawnFloat(`+${formatMoney(reward)} (x${state.combo})`, "#34d399", x, y);
   } else {
     state.combo = 0;
@@ -587,10 +588,7 @@ window.handleTriage = function(choice, ev) {
   spawnNewCase();
 };
 
-window.selectCity = function(cityId) {
-  state.selectedCityId = cityId;
-  renderMapAndBranches();
-};
+window.selectCity = function(cityId) { state.selectedCityId = cityId; renderMapAndBranches(); };
 
 window.openBranch = function(cityId) {
   const c = GAME_DATA.cities.find(x => x.id === cityId);
@@ -599,8 +597,8 @@ window.openBranch = function(cityId) {
   state.branchLevels[cityId] = 1;
   state.reputation = clamp(state.reputation + c.repBonus, 0, 100);
   state.merit += 25;
-  addLog(`Yeni şube açıldı: ${c.name}!`);
-  spawnFloat(`+${c.name} Açıldı!`, "#38bdf8");
+  addLog(`Yeni şube: ${c.name}!`);
+  spawnFloat(`+${c.name}!`, "#38bdf8");
   saveState(); renderAll();
 };
 
@@ -613,19 +611,18 @@ window.upgradeBranch = function(cityId) {
   state.revolvingFund -= cost;
   state.branchLevels[cityId] = lvl + 1;
   state.merit += 8;
-  addLog(`${c.name} şubesi Lv ${lvl + 1} yapıldı!`);
-  spawnFloat(`${c.name} Lv ${lvl + 1}!`, "#34d399");
+  addLog(`${c.name} Lv ${lvl + 1}!`);
+  spawnFloat(`${c.name} Lv ${lvl + 1}`, "#34d399");
   saveState(); renderAll();
 };
 
 window.doPrestige = function() {
-  const reqCash = 500000 * (state.prestigeCount + 1);
-  const reqMerit = 300 * (state.prestigeCount + 1);
-  if (state.revolvingFund < reqCash || state.merit < reqMerit) return;
-  if (!confirm("Holding kurularak ilerleme sıfırlanacak ve kalıcı +%50 gelir çarpanı kazanacaksın. Onaylıyor musun?")) return;
+  const reqCash = 750000 * (state.prestigeCount + 1);
+  const reqMerit = 400 * (state.prestigeCount + 1);
+  if (state.tier < 2 || state.revolvingFund < reqCash || state.merit < reqMerit) return;
+  if (!confirm("Holding kurulsun mu? İlerleme sıfırlanır, kalıcı +%50 gelir kazanırsın.")) return;
   state = defaultState(state.prestigeCount + 1);
-  saveState();
-  renderAll();
+  saveState(); renderAll();
 };
 
 window.runPR = function(id) {
@@ -635,19 +632,19 @@ window.runPR = function(id) {
   state.reputation = clamp(state.reputation + c.rep, 0, 100);
   state.satisfaction = clamp(state.satisfaction + c.sat, 0, 100);
   state.merit += c.merit;
-  addLog(`PR Kampanyası: ${c.name}!`);
-  spawnFloat(`+${c.rep} İtibar!`, "#fbbf24");
+  addLog(`PR: ${c.name}`);
+  spawnFloat(`+${c.rep} İtibar`, "#fbbf24");
   saveState(); renderAll();
 };
 
 window.buyTech = function(id) {
   const t = GAME_DATA.technologies.find(x => x.id === id);
-  if (!t || state.unlockedTechs.includes(id) || state.revolvingFund < t.cost) return;
+  if (!t || state.unlockedTechs.includes(id) || state.revolvingFund < t.cost || state.tier < (t.minTier || 0)) return;
   state.revolvingFund -= t.cost;
   state.unlockedTechs.push(id);
   state.reputation = clamp(state.reputation + (t.rep || 0), 0, 100);
   state.merit += 30;
-  addLog(`Teknoloji açıldı: ${t.name}!`);
+  addLog(`Teknoloji: ${t.name}`);
   saveState(); renderAll();
 };
 
@@ -655,10 +652,9 @@ window.buyStock = function(amount) {
   const needed = Math.min(amount, 100 - state.stock);
   if (needed <= 0) return;
   const cost = Math.round(needed * state.stockPricePerUnit);
-  if (state.revolvingFund < cost) { alert("Yeterli Döner Sermaye yok!"); return; }
+  if (state.revolvingFund < cost) { alert("Yetersiz Döner Sermaye!"); return; }
   state.revolvingFund -= cost;
   state.stock = clamp(state.stock + needed, 0, 100);
-  addLog(`+${Math.round(needed)}% stok alındı.`);
   saveState(); renderAll();
 };
 
@@ -669,9 +665,9 @@ window.upgradeDept = function(id) {
   if (lvl >= d.maxLevel || state.revolvingFund < cost) return;
   state.revolvingFund -= cost;
   state.departments[id] = lvl + 1;
-  state.reputation = clamp(state.reputation + 2, 0, 100);
+  state.reputation = clamp(state.reputation + 1.5, 0, 100);
   state.merit += 5;
-  addLog(`${d.name} Lv ${lvl + 1} yapıldı!`);
+  addLog(`${d.name} Lv ${lvl + 1}`);
   spawnFloat(`Lv ${lvl + 1}!`, "#38bdf8");
   saveState(); renderAll();
 };
@@ -682,8 +678,7 @@ window.hireStaff = function(id) {
   state.revolvingFund -= s.hireCost;
   state.staff[id] = (state.staff[id] || 0) + 1;
   state.morale = clamp(state.morale + 1, 0, 100);
-  state.reputation = clamp(state.reputation + 1, 0, 100);
-  addLog(`Yeni ${s.name} işe alındı.`);
+  state.reputation = clamp(state.reputation + 0.8, 0, 100);
   saveState(); renderAll();
 };
 
@@ -691,7 +686,6 @@ window.fireStaff = function(id) {
   if ((state.staff[id] || 0) <= 0) return;
   state.staff[id] -= 1;
   state.morale = clamp(state.morale - 3, 0, 100);
-  addLog(`1 personel çıkarıldı.`);
   saveState(); renderAll();
 };
 
@@ -701,7 +695,7 @@ window.claimMission = function(id) {
   state.claimedMissions.push(id);
   state.revolvingFund += m.rewardRevolving;
   state.merit += m.rewardMerit;
-  addLog(`Görev tamamlandı: ${m.title}!`);
+  addLog(`Görev: ${m.title}`);
   spawnFloat(`+${formatMoney(m.rewardRevolving)}`, "#fbbf24");
   saveState(); renderAll();
 };
@@ -724,7 +718,8 @@ window.upgradeTier = function() {
   if (!next || state.reputation < next.minReputation || state.merit < next.minMerit) return;
   state.tier += 1;
   state.generalBudget = next.baseGeneralBudget;
-  addLog(`TEBRİKLER! Yeni sınıf: ${next.name}`);
+  addLog(`Sınıf atladın: ${next.name}!`);
+  spawnFloat(`🎉 ${next.name}!`, "#34d399");
   saveState(); renderAll();
 };
 
@@ -737,7 +732,7 @@ window.claimGrant = function(id) {
   if (g.effects.satisfaction) state.satisfaction = clamp(state.satisfaction + g.effects.satisfaction, 0, 100);
   if (g.effects.reputation) state.reputation = clamp(state.reputation + g.effects.reputation, 0, 100);
   if (g.effects.meritBonus) state.merit += g.effects.meritBonus;
-  addLog(`Hibe onaylandı: ${g.title}`);
+  addLog(`Hibe: ${g.title}`);
   saveState(); renderAll();
 };
 
@@ -764,7 +759,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("btn-speed").addEventListener("click", (e) => {
-    gameSpeed = gameSpeed === 1 ? 2 : (gameSpeed === 2 ? 5 : 1);
+    gameSpeed = gameSpeed === 1 ? 2 : (gameSpeed === 2 ? 3 : 1);
     e.target.textContent = `${gameSpeed}x`;
     renderTopStats();
   });
@@ -772,9 +767,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-toggle-idle").addEventListener("click", (e) => {
     idlePaused = !idlePaused;
     e.target.textContent = idlePaused ? "▶" : "⏸";
-    document.getElementById("shift-status").textContent = idlePaused
-      ? "Otomatik işletme duraklatıldı."
-      : "Otomatik işletme aktif. Her gün sonunda maaş ve bütçe dengelenir.";
+    document.getElementById("shift-status").textContent = idlePaused ? "Duraklatıldı" : "Aktif";
     renderTopStats();
   });
 
@@ -802,7 +795,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const amount = Math.min(25000, getCreditRating().maxLoan - state.debt);
     if (amount <= 0) { alert("Kredi limitin dolu!"); return; }
     state.debt += amount; state.revolvingFund += amount;
-    addLog(`Bankadan ${formatMoney(amount)} kredi çekildi.`);
     saveState(); renderAll();
   });
 
@@ -811,16 +803,27 @@ document.addEventListener("DOMContentLoaded", () => {
     if (amount <= 0) return;
     state.debt -= amount; state.revolvingFund -= amount;
     state.creditScore = clamp(state.creditScore + 2, 0, 100);
-    addLog(`Bankaya ${formatMoney(amount)} borç ödendi.`);
     saveState(); renderAll();
   });
 
+  // Ana 4 sekme geçişi
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  // Alt sekme anahtarları (Hastane & Yönetim)
+  document.querySelectorAll(".sub-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const parent = btn.closest(".tab-pane");
+      parent.querySelectorAll(".sub-tab-btn").forEach(b => b.classList.remove("active"));
+      parent.querySelectorAll(".sub-pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      parent.querySelector("#" + btn.dataset.sub).classList.add("active");
     });
   });
 });
