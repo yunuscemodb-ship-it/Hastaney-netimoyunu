@@ -1,4 +1,4 @@
-// data.js - Hastane Yönetimi Idle Veri Mimarisi (v12)
+// data.js - Hastane Yönetimi Idle Veri Mimarisi (v13)
 
 const GAME_DATA = {
   weekDays: ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
@@ -16,6 +16,24 @@ const GAME_DATA = {
     { id: "res_bulk_buy", name: "Toplu İhale & Lojistik Ağı", branch: "Ekonomi", desc: "Malzeme ve stok alım maliyetleri kalıcı -%15 düşer.", apCost: 40, meritCost: 50, durationSec: 120, rep: 5 },
     { id: "res_fast_track_pro", name: "Hızlı Tanı Protokolü", branch: "Klinik", desc: "Tüm hasta ve şube gelirlerini kalıcı +%12 artırır.", apCost: 60, meritCost: 80, durationSec: 150, rep: 10 },
     { id: "res_low_wear", name: "Önleyici Bakım Sensörleri", branch: "Operasyon", desc: "Bölümlerin günlük eskime hızı yarıya iner.", apCost: 75, meritCost: 100, durationSec: 180, rep: 8 }
+  ],
+
+  repeatableResearches: [
+    { id: "rep_ap_lab", name: "Biyomedikal İnkübatör", desc: "Saniyelik pasif AP üretimini +0.15/sn artırır.", baseAp: 20, growth: 1.55, maxLv: 5, apPerSec: 0.15, revBonus: 0, speedBonus: 0 },
+    { id: "rep_clinical_eff", name: "Klinik Verimlilik Protokolü", desc: "Tüm gelirleri seviye başına +%6 artırır.", baseAp: 25, growth: 1.6, maxLv: 5, apPerSec: 0, revBonus: 0.06, speedBonus: 0 },
+    { id: "rep_lab_speed", name: "Hızlandırılmış Protokol", desc: "Ar-Ge hızını seviye başına +%10 artırır.", baseAp: 30, growth: 1.65, maxLv: 5, apPerSec: 0, revBonus: 0, speedBonus: 0.10 }
+  ],
+
+  leases: [
+    { id: "lease_xray", name: "Mobil Röntgen Filosu", desc: "Günlük kiralama geliri sağlar.", cost: 45000, dailyProfit: 2200 },
+    { id: "lease_dialysis", name: "Diyaliz Ünitesi Kiralama", desc: "Yüksek marjlı ek gelir.", cost: 110000, dailyProfit: 5800 },
+    { id: "lease_ambulance", name: "Bölgesel Ambulans Filosu", desc: "Acil sevk ve filo kazancı.", cost: 240000, dailyProfit: 13500 }
+  ],
+
+  adminPerks: [
+    { id: "perk_night_shift", name: "Gece Nöbeti Teşviki", desc: "Enerji tüketimini %20 azaltır.", meritCost: 60, energyMult: 0.8, revMult: 1.0 },
+    { id: "perk_fast_permit", name: "Hızlı Ruhsatlandırma", desc: "Tüm gelirleri +%8 artırır.", meritCost: 120, energyMult: 1.0, revMult: 1.08 },
+    { id: "perk_regional_ sevk", name: "Bölgesel Sevk Yetkisi", desc: "Tüm gelirleri +%12 ve AP üretimini +0.1/sn artırır.", meritCost: 220, energyMult: 1.0, revMult: 1.12, apPerSec: 0.1 }
   ],
 
   chiefs: [
@@ -94,14 +112,14 @@ const GAME_DATA = {
   ],
 
   departments: [
-    { id: "polyclinic", name: "Poliklinik Odaları", desc: "Günlük hasta kapasitesini artırır.", baseCost: 18000, costGrowth: 1.62, maxLevel: 15, capacityPerLevel: 12, revPerLevel: 0, dailyCostPerLevel: 260 },
-    { id: "emergency", name: "Acil Servis", desc: "Acil kapasite ve itibar kazandırır.", baseCost: 28000, costGrowth: 1.65, maxLevel: 15, capacityPerLevel: 10, revPerLevel: 18, dailyCostPerLevel: 400 },
-    { id: "lab", name: "Laboratuvar & Radyoloji", desc: "Hasta başına birim geliri artırır.", baseCost: 36000, costGrowth: 1.68, maxLevel: 15, capacityPerLevel: 5, revPerLevel: 38, dailyCostPerLevel: 480 },
-    { id: "inpatient", name: "Yataklı Servis & Konfor", desc: "Memnuniyet ve kapasite artırır.", baseCost: 32000, costGrowth: 1.65, maxLevel: 15, capacityPerLevel: 10, revPerLevel: 16, dailyCostPerLevel: 360 },
-    { id: "surgery", name: "Ameliyathane Bloğu", desc: "Yüksek gelir ve prestij sağlar.", baseCost: 65000, costGrowth: 1.72, maxLevel: 15, capacityPerLevel: 4, revPerLevel: 75, dailyCostPerLevel: 850 },
-    { id: "icu", name: "Yoğun Bakım Ünitesi (YBÜ)", desc: "Kritik vaka geliri ve itibar.", baseCost: 78000, costGrowth: 1.72, maxLevel: 12, capacityPerLevel: 3, revPerLevel: 90, dailyCostPerLevel: 980 },
-    { id: "physio", name: "Fizik Tedavi & Rehabilitasyon", desc: "Düzenli hasta akışı ve ek gelir.", baseCost: 42000, costGrowth: 1.65, maxLevel: 12, capacityPerLevel: 7, revPerLevel: 32, dailyCostPerLevel: 340 },
-    { id: "checkup", name: "Check-Up & Sağlık Turizmi", desc: "VIP hasta geliri sağlar.", baseCost: 95000, costGrowth: 1.78, maxLevel: 10, capacityPerLevel: 5, revPerLevel: 115, dailyCostPerLevel: 750 }
+    { id: "polyclinic", name: "Poliklinik Odaları", desc: "Günlük hasta kapasitesini artırır.", baseCost: 18000, costGrowth: 1.62, maxLevel: 25, capacityPerLevel: 12, revPerLevel: 0, dailyCostPerLevel: 260 },
+    { id: "emergency", name: "Acil Servis", desc: "Acil kapasite ve itibar kazandırır.", baseCost: 28000, costGrowth: 1.65, maxLevel: 25, capacityPerLevel: 10, revPerLevel: 18, dailyCostPerLevel: 400 },
+    { id: "lab", name: "Laboratuvar & Radyoloji", desc: "Hasta başına birim geliri artırır.", baseCost: 36000, costGrowth: 1.68, maxLevel: 25, capacityPerLevel: 5, revPerLevel: 38, dailyCostPerLevel: 480 },
+    { id: "inpatient", name: "Yataklı Servis & Konfor", desc: "Memnuniyet ve kapasite artırır.", baseCost: 32000, costGrowth: 1.65, maxLevel: 25, capacityPerLevel: 10, revPerLevel: 16, dailyCostPerLevel: 360 },
+    { id: "surgery", name: "Ameliyathane Bloğu", desc: "Yüksek gelir ve prestij sağlar.", baseCost: 65000, costGrowth: 1.72, maxLevel: 25, capacityPerLevel: 4, revPerLevel: 75, dailyCostPerLevel: 850 },
+    { id: "icu", name: "Yoğun Bakım Ünitesi (YBÜ)", desc: "Kritik vaka geliri ve itibar.", baseCost: 78000, costGrowth: 1.72, maxLevel: 20, capacityPerLevel: 3, revPerLevel: 90, dailyCostPerLevel: 980 },
+    { id: "physio", name: "Fizik Tedavi & Rehabilitasyon", desc: "Düzenli hasta akışı ve ek gelir.", baseCost: 42000, costGrowth: 1.65, maxLevel: 20, capacityPerLevel: 7, revPerLevel: 32, dailyCostPerLevel: 340 },
+    { id: "checkup", name: "Check-Up & Sağlık Turizmi", desc: "VIP hasta geliri sağlar.", baseCost: 95000, costGrowth: 1.78, maxLevel: 20, capacityPerLevel: 5, revPerLevel: 115, dailyCostPerLevel: 750 }
   ],
 
   prCampaigns: [
