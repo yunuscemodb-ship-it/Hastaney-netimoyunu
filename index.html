@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
-  <title>Hastane Yönetimi Idle</title>
+  <title>Hastane Yönetimi Idle v7</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
@@ -60,16 +60,17 @@
       <div>İtibar: <strong id="stat-reputation">50</strong></div>
       <div>Liyakat: <strong id="stat-merit">0</strong></div>
       <div>Şube: <strong id="stat-branches">1</strong>/9</div>
-      <div>Stok: <strong id="stat-stock">100</strong>%</div>
+      <div>Çarpan: <strong class="text-emerald" id="stat-prestige">x1.0</strong></div>
     </section>
 
-    <!-- Idle Kontrol Barı -->
+    <!-- Idle Kontrol & Hız Barı -->
     <section class="action-bar btn-row" style="margin-top:0;">
       <button class="btn-primary" id="btn-manual-treat" style="flex:2;">
         <span>⚡ Hızlı Hasta Bak</span>
         <span class="btn-arrow" id="manual-earn-label">+190 ₺</span>
       </button>
-      <button class="btn-secondary" id="btn-toggle-idle" style="flex:1;">⏸ Duraklat</button>
+      <button class="btn-secondary" id="btn-speed" style="flex:0.8;">1x</button>
+      <button class="btn-outline" id="btn-toggle-idle" style="flex:0.8;">⏸</button>
     </section>
 
     <!-- Sekme İçerikleri -->
@@ -80,6 +81,11 @@
           <h2>Canlı Vardiya & Gün Döngüsü</h2>
           <p class="muted" id="shift-status">Otomatik işletme aktif. Her gün sonunda maaş ve bütçe dengelenir.</p>
           <div class="progress-bar"><div class="progress-fill bg-blue" id="bar-day-progress" style="width: 0%"></div></div>
+        </div>
+
+        <div class="glass-card section-card">
+          <h2>Sağlık Holdingi (Prestij / Sonsuz Döngü)</h2>
+          <div id="prestige-container"></div>
         </div>
 
         <div class="glass-card section-card">
@@ -140,13 +146,32 @@
         </div>
       </section>
 
-      <!-- 4. ŞUBELER -->
+      <!-- 4. ŞUBELER (ETKİLEŞİMLİ TÜRKİYE HARİTASI) -->
       <section class="tab-pane" id="tab-branches">
         <div class="glass-card section-card">
-          <h2>Sağlık Grubu Şube Ağı</h2>
-          <p class="muted">Yeni illerde şube açarak saniyelik pasif gelirini ve liyakatini katla.</p>
+          <h2>Türkiye & Avrupa Şube Haritası</h2>
+          <p class="muted">Haritadaki bir şehre dokun; yeni şube aç veya mevcut şubeni seviye yükselterek pasif gelirini katla.</p>
           <div id="branches-summary" class="item-card" style="margin-bottom:10px;"></div>
-          <div id="branches-list" class="card-list"></div>
+
+          <!-- Etkileşimli SVG Harita -->
+          <div class="map-wrapper">
+            <svg id="turkey-map" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg">
+              <!-- Anadolu & Trakya Stilize Siluet -->
+              <path class="map-land" d="M 45,95 L 95,62 L 145,58 L 168,85 L 220,76 L 300,62 L 385,55 L 470,68 L 560,64 L 645,74 L 725,92 L 768,142 L 758,205 L 705,248 L 625,256 L 540,262 L 455,280 L 380,270 L 315,292 L 245,274 L 175,268 L 118,248 L 76,205 L 62,152 Z" />
+              <path class="map-land-eu" d="M 18,32 L 72,22 L 86,58 L 32,68 Z" />
+              <text x="52" y="49" class="map-eu-label">AVRUPA</text>
+              <!-- Bağlantı çizgileri dinamik eklenecek -->
+              <g id="map-links"></g>
+              <!-- Şehir pinleri dinamik eklenecek -->
+              <g id="map-pins"></g>
+            </svg>
+          </div>
+
+          <!-- Seçili Şehir Detay Kartı -->
+          <div id="selected-city-card" class="item-card" style="margin-top:10px; border-color: rgba(56,189,248,0.45);"></div>
+
+          <!-- Tüm Şubeler Hızlı Listesi -->
+          <div id="branches-list" class="card-list" style="margin-top:12px;"></div>
         </div>
       </section>
 
