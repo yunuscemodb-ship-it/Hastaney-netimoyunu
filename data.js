@@ -1,4 +1,4 @@
-// data.js - Hastane Yönetimi Idle Veri Mimarisi (v10)
+// data.js - Hastane Yönetimi Idle Veri Mimarisi (v11)
 
 const GAME_DATA = {
   weekDays: ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
@@ -22,6 +22,29 @@ const GAME_DATA = {
     { id: "a_branch2", name: "Bölgesel Zincir", desc: "En az 2 şehirde şube sahibi ol. (+%8 Gelir)", check: (s) => Object.keys(s.branchLevels || { izmir: 1 }).length >= 2, bonusType: "rev", bonusVal: 0.08 },
     { id: "a_prestige1", name: "Sağlık İmparatorluğu", desc: "İlk Sağlık Holdingi'ni kur. (+%10 Gelir)", check: (s) => (s.prestigeCount || 0) >= 1, bonusType: "rev", bonusVal: 0.10 }
   ],
+
+  specializations: {
+    polyclinic: [
+      { id: "fast_track", name: "Hızlı Randevu", desc: "Kapasite +%20", capMult: 1.2, revMult: 1.0 },
+      { id: "vip_poly", name: "VIP Muayene", desc: "Gelir +%25", capMult: 1.0, revMult: 1.25 }
+    ],
+    emergency: [
+      { id: "trauma_center", name: "Travma Merkezi", desc: "Gelir +%28", capMult: 1.0, revMult: 1.28 },
+      { id: "rapid_triage", name: "Hızlı Triyaj", desc: "Kapasite +%22", capMult: 1.22, revMult: 1.0 }
+    ],
+    lab: [
+      { id: "molecular_lab", name: "Moleküler Tanı", desc: "Gelir +%30", capMult: 1.0, revMult: 1.3 },
+      { id: "auto_analyzer", name: "Otomatik Analiz", desc: "Kapasite +%25", capMult: 1.25, revMult: 1.0 }
+    ],
+    inpatient: [
+      { id: "comfort_suite", name: "Konfor Süitleri", desc: "Gelir +%25", capMult: 1.0, revMult: 1.25 },
+      { id: "high_bed", name: "Yüksek Yataklı", desc: "Kapasite +%25", capMult: 1.25, revMult: 1.0 }
+    ],
+    surgery: [
+      { id: "micro_surgery", name: "Mikrocerrahi", desc: "Gelir +%30", capMult: 1.0, revMult: 1.3 },
+      { id: "day_surgery", name: "Günübirlik Cerrahi", desc: "Kapasite +%22", capMult: 1.22, revMult: 1.0 }
+    ]
+  },
 
   triageCases: [
     { title: "Göğüs Ağrısı & Nefes Darlığı", desc: "62 yaş erkek, terleme ve sol kola vuran ağrı.", correct: "red", reward: 480, rep: 1.5 },
@@ -88,13 +111,14 @@ const GAME_DATA = {
   staffTypes: [
     { id: "doctor", name: "Uzman Doktor", desc: "+12 Kapasite, +15 ₺/hasta.", hireCost: 16000, dailySalary: 650, capacityBonus: 12, revBonus: 15, moraleEffect: 0 },
     { id: "nurse", name: "Hemşire", desc: "+7 Kapasite, morali korur.", hireCost: 8000, dailySalary: 320, capacityBonus: 7, revBonus: 0, moraleEffect: 0.4 },
-    { id: "support", name: "Destek & Temizlik", desc: "Hijyen ve iş akışı desteği.", hireCost: 4500, dailySalary: 170, capacityBonus: 3, revBonus: 0, moraleEffect: 0.3 }
+    { id: "support", name: "Destek & Temizlik", desc: "Hijyen ve iş akışı desteği.", hireCost: 4500, dailySalary: 170, capacityBonus: 3, revBonus: 0, moraleEffect: 0.3 },
+    { id: "buyer", name: "Satın Alma Uzmanı (Lojistik)", desc: "Stok %40 altına düşünce indirimli otomatik malzeme alır.", hireCost: 12000, dailySalary: 280, capacityBonus: 0, revBonus: 0, moraleEffect: 0.1 }
   ],
 
   missions: [
     { id: "m_poly2", title: "Poliklinik Genişlemesi", desc: "Poliklinik Odalarını Seviye 2 yap.", check: (s) => (s.departments.polyclinic || 1) >= 2, rewardRevolving: 15000, rewardMerit: 25 },
     { id: "m_staff2", title: "Kadro Güçlendirme", desc: "En az 2 Uzman Doktor istihdam et.", check: (s) => (s.staff.doctor || 1) >= 2, rewardRevolving: 18000, rewardMerit: 30 },
-    { id: "m_pr1", title: "İlk İtibar Hedefi", desc: "İtibar puanını 55 üzerine çıkar.", check: (s) => s.reputation >= 55, rewardRevolving: 22000, rewardMerit: 35 },
+    { id: "m_buyer1", title: "Otomatik Tedarik", desc: "1 Satın Alma Uzmanı (Lojistik) işe al.", check: (s) => (s.staff.buyer || 0) >= 1, rewardRevolving: 14000, rewardMerit: 20 },
     { id: "m_tier1", title: "İlçe Hastanesi Statüsü", desc: "İlçe Devlet Hastanesi sınıfına yüksel (Harita açılır).", check: (s) => s.tier >= 1, rewardRevolving: 45000, rewardMerit: 75 },
     { id: "m_branch2", title: "İlk Şubeleşme", desc: "Haritadan 1 yeni şehirde şube aç.", check: (s) => Object.keys(s.branchLevels || { izmir: 1 }).length >= 2, rewardRevolving: 60000, rewardMerit: 90 }
   ],
@@ -132,24 +156,31 @@ const GAME_DATA = {
 
   crisisCards: [
     {
-      id: "mr_breakdown", category: "Operasyonel", title: "MR Cihazı Arızası", text: "Radyoloji servisindeki MR cihazı devre dışı kaldı.",
+      id: "mr_breakdown", category: "KRİZ • Operasyonel", title: "MR Cihazı Arızası", text: "Radyoloji servisindeki MR cihazı devre dışı kaldı.",
       choices: [
         { label: "Acil Parça Getirt (-28.000 ₺)", effect: { revolving: -28000, satisfaction: 2, reputation: 2 }, result: "Arıza 1 günde çözüldü." },
         { label: "Dışarıdan Hizmet Al (-8.000 ₺)", effect: { revolving: -8000, satisfaction: -2 }, result: "Hastalar yönlendirildi." }
       ]
     },
     {
-      id: "nurse_resign", category: "İnsan Kaynakları", title: "Hemşirelerde Zam Talebi", text: "Acil servis hemşireleri ek nöbet ücreti talep ediyor.",
+      id: "nurse_resign", category: "KRİZ • İK", title: "Hemşirelerde Zam Talebi", text: "Acil servis hemşireleri ek nöbet ücreti talep ediyor.",
       choices: [
         { label: "Teşvik Ödemesi Yap (-18.000 ₺)", effect: { revolving: -18000, morale: 14, reputation: 2 }, result: "Ekip morali yükseldi." },
         { label: "Esnek İzin Sözü Ver", effect: { morale: 4, satisfaction: -2 }, result: "Talep kısmen karşılandı." }
       ]
     },
     {
-      id: "ministry_audit", category: "Denetim", title: "Bakanlık Kalite Denetimi", text: "Müfettişler sterilizasyon ve kayıtları inceliyor.",
+      id: "tender_insurance", category: "İHALE • Teklif", title: "Özel Sigorta Anlaşması", text: "Büyük bir özel sigorta şirketi anlaşma teklif ediyor.",
       choices: [
-        { label: "Hızlı Düzeltme & Ceza (-14.000 ₺)", effect: { revolving: -14000, merit: 5 }, result: "Denetim sorunsuz kapatıldı." },
-        { label: "Ekibi Seferber Et (-5.000 ₺)", effect: { revolving: -5000, morale: -6, reputation: 3 }, result: "Eksikler anında giderildi." }
+        { label: "İmzala (+25.000 ₺, İtibar +3, Memnuniyet -2)", effect: { revolving: 25000, reputation: 3, satisfaction: -2, merit: 12 }, result: "Sigorta anlaşması imzalandı." },
+        { label: "Reddet (Mevcut düzene devam)", effect: { morale: 2 }, result: "Teklif reddedildi." }
+      ]
+    },
+    {
+      id: "tender_interns", category: "İHALE • Eğitim", title: "Üniversite Stajyer Programı", text: "Tıp fakültesi hastanene stajyer göndermek istiyor.",
+      choices: [
+        { label: "Kabul Et (+12.000 ₺, +15 Liyakat, Enerji -10)", effect: { revolving: 12000, merit: 15, energy: -10 }, result: "Stajyerler göreve başladı." },
+        { label: "Kadro Dolu De", effect: { satisfaction: 1 }, result: "Program ertelendi." }
       ]
     }
   ]
