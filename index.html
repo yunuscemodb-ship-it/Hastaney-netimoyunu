@@ -4,13 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
-  <title>Hastane Yönetimi Idle v7</title>
+  <title>Hastane Yönetimi Idle v8</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
   <link rel="manifest" href="manifest.json" />
 </head>
 <body>
+  <!-- Uçuşan Kazanç/Efekt Katmanı -->
+  <div id="floating-layer"></div>
+
   <div class="app-container">
     <!-- Üst Başlık -->
     <header class="glass-card top-header">
@@ -59,8 +62,8 @@
     <section class="glass-card mini-stats">
       <div>İtibar: <strong id="stat-reputation">50</strong></div>
       <div>Liyakat: <strong id="stat-merit">0</strong></div>
-      <div>Şube: <strong id="stat-branches">1</strong>/9</div>
-      <div>Çarpan: <strong class="text-emerald" id="stat-prestige">x1.0</strong></div>
+      <div>Combo: <strong class="text-amber" id="stat-combo">x0</strong></div>
+      <div>Holding: <strong class="text-emerald" id="stat-prestige">x1.0</strong></div>
     </section>
 
     <!-- Idle Kontrol & Hız Barı -->
@@ -75,8 +78,17 @@
 
     <!-- Sekme İçerikleri -->
     <main class="tab-content">
-      <!-- 1. GENEL -->
+      <!-- 1. GENEL (CANLI TRİYAJ & HASTANE) -->
       <section class="tab-pane active" id="tab-overview">
+        <div class="glass-card section-card triage-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h2>🚨 Canlı Triyaj & Vaka Akışı</h2>
+            <span class="tier-badge" id="triage-combo-badge" style="margin:0;">Combo: 0</span>
+          </div>
+          <p class="muted" style="margin-bottom:8px;">Hastayı doğru servise yönlendir, süre dolmadan <strong>bonus + itibar + combo</strong> kazan!</p>
+          <div id="triage-container"></div>
+        </div>
+
         <div class="glass-card section-card">
           <h2>Canlı Vardiya & Gün Döngüsü</h2>
           <p class="muted" id="shift-status">Otomatik işletme aktif. Her gün sonunda maaş ve bütçe dengelenir.</p>
@@ -153,24 +165,17 @@
           <p class="muted">Haritadaki bir şehre dokun; yeni şube aç veya mevcut şubeni seviye yükselterek pasif gelirini katla.</p>
           <div id="branches-summary" class="item-card" style="margin-bottom:10px;"></div>
 
-          <!-- Etkileşimli SVG Harita -->
           <div class="map-wrapper">
             <svg id="turkey-map" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg">
-              <!-- Anadolu & Trakya Stilize Siluet -->
               <path class="map-land" d="M 45,95 L 95,62 L 145,58 L 168,85 L 220,76 L 300,62 L 385,55 L 470,68 L 560,64 L 645,74 L 725,92 L 768,142 L 758,205 L 705,248 L 625,256 L 540,262 L 455,280 L 380,270 L 315,292 L 245,274 L 175,268 L 118,248 L 76,205 L 62,152 Z" />
               <path class="map-land-eu" d="M 18,32 L 72,22 L 86,58 L 32,68 Z" />
               <text x="52" y="49" class="map-eu-label">AVRUPA</text>
-              <!-- Bağlantı çizgileri dinamik eklenecek -->
               <g id="map-links"></g>
-              <!-- Şehir pinleri dinamik eklenecek -->
               <g id="map-pins"></g>
             </svg>
           </div>
 
-          <!-- Seçili Şehir Detay Kartı -->
           <div id="selected-city-card" class="item-card" style="margin-top:10px; border-color: rgba(56,189,248,0.45);"></div>
-
-          <!-- Tüm Şubeler Hızlı Listesi -->
           <div id="branches-list" class="card-list" style="margin-top:12px;"></div>
         </div>
       </section>
