@@ -56,8 +56,8 @@
     <section class="glass-card mini-stats">
       <div>İtibar: <strong id="stat-reputation">50</strong></div>
       <div>Liyakat: <strong id="stat-merit">0</strong></div>
+      <div>Şube: <strong id="stat-branches">1</strong>/9</div>
       <div>Stok: <strong id="stat-stock">100</strong>%</div>
-      <div>Borç: <strong class="text-red" id="stat-debt">0 ₺</strong></div>
     </section>
 
     <section class="action-bar btn-row" style="margin-top:0;">
@@ -120,7 +120,17 @@
         </div>
       </section>
 
-      <!-- 2. KADRO, BİRİM & TEKNOLOJİ -->
+      <!-- 2. ŞUBELER / TÜRKİYE & AVRUPA AĞI -->
+      <section class="tab-pane" id="tab-branches">
+        <div class="glass-card section-card">
+          <h2>Sağlık Grubu Şube Ağı</h2>
+          <p class="muted">Yeni illerde hastane ve klinik açarak günlük pasif gelirini, itibarını ve liyakatini katla.</p>
+          <div id="branches-summary" class="item-card" style="margin-bottom:10px;"></div>
+          <div id="branches-list" class="card-list"></div>
+        </div>
+      </section>
+
+      <!-- 3. KADRO, BİRİM & TEKNOLOJİ -->
       <section class="tab-pane" id="tab-manage">
         <div class="glass-card section-card">
           <h2>Bölüm & Ekipman Yükseltmeleri (8 Birim)</h2>
@@ -141,7 +151,7 @@
         </div>
       </section>
 
-      <!-- 3. FİNANS & BANKA -->
+      <!-- 4. FİNANS & BANKA -->
       <section class="tab-pane" id="tab-finance">
         <div class="glass-card section-card">
           <h2>Banka & Kredi Yönetimi</h2>
@@ -156,10 +166,7 @@
           <h2>CB / Bakanlık Hibeleri</h2>
           <div id="grants-list" class="card-list"></div>
         </div>
-      </section>
 
-      <!-- 4. SAĞLIK POLİTİKALARI -->
-      <section class="tab-pane" id="tab-policies">
         <div class="glass-card section-card">
           <h2>Sağlık Politikaları Ağacı</h2>
           <div id="policies-list" class="card-list"></div>
@@ -172,6 +179,10 @@
         <span class="nav-icon">🏥</span>
         <span>Genel</span>
       </button>
+      <button class="nav-btn" data-tab="tab-branches">
+        <span class="nav-icon">🗺️</span>
+        <span>Şubeler</span>
+      </button>
       <button class="nav-btn" data-tab="tab-manage">
         <span class="nav-icon">⬆️</span>
         <span>Kadro</span>
@@ -179,10 +190,6 @@
       <button class="nav-btn" data-tab="tab-finance">
         <span class="nav-icon">🏦</span>
         <span>Finans</span>
-      </button>
-      <button class="nav-btn" data-tab="tab-policies">
-        <span class="nav-icon">📜</span>
-        <span>Politika</span>
       </button>
     </nav>
   </div>
