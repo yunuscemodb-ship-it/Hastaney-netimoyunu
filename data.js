@@ -1,4 +1,4 @@
-// data.js - Hastane Yönetimi Idle Veri Mimarisi (v9 - Dengeli İlerleme)
+// data.js - Hastane Yönetimi Idle Veri Mimarisi (v10)
 
 const GAME_DATA = {
   weekDays: ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
@@ -7,6 +7,20 @@ const GAME_DATA = {
     { name: "Yaz", patMult: 1.12, revMult: 1.08 },
     { name: "Sonbahar", patMult: 1.05, revMult: 1.0 },
     { name: "Kış", patMult: 1.2, revMult: 1.05 }
+  ],
+
+  chiefs: [
+    { id: "emergency_chief", name: "Acil Servis Şefi", desc: "Triyaj süresine +4 saniye ekler, hata riskini azaltır.", bonusText: "+4 sn Triyaj" },
+    { id: "finance_chief", name: "Mali Müşavir / İdareci", desc: "Günlük sabit ve bakım giderlerini %12 düşürür.", bonusText: "-%12 Gider" },
+    { id: "deputy_chief", name: "Başhekim Yardımcısı", desc: "Tüm hasta ve şube gelirlerini %10 artırır.", bonusText: "+%10 Gelir" }
+  ],
+
+  achievements: [
+    { id: "a_triage10", name: "Hızlı Triyajcı", desc: "10 doğru triyaj vakası çöz. (+%8 Triyaj Geliri)", check: (s) => (s.triageSolved || 0) >= 10, bonusType: "triage", bonusVal: 0.08 },
+    { id: "a_triage50", name: "Acil Servis Efsanesi", desc: "50 doğru triyaj vakası çöz. (+%15 Triyaj Geliri)", check: (s) => (s.triageSolved || 0) >= 50, bonusType: "triage", bonusVal: 0.15 },
+    { id: "a_debtfree5", name: "Mali Disiplin", desc: "5 gün üst üste borçsuz işlet. (+%5 Gelir)", check: (s) => (s.debtFreeDays || 0) >= 5, bonusType: "rev", bonusVal: 0.05 },
+    { id: "a_branch2", name: "Bölgesel Zincir", desc: "En az 2 şehirde şube sahibi ol. (+%8 Gelir)", check: (s) => Object.keys(s.branchLevels || { izmir: 1 }).length >= 2, bonusType: "rev", bonusVal: 0.08 },
+    { id: "a_prestige1", name: "Sağlık İmparatorluğu", desc: "İlk Sağlık Holdingi'ni kur. (+%10 Gelir)", check: (s) => (s.prestigeCount || 0) >= 1, bonusType: "rev", bonusVal: 0.10 }
   ],
 
   triageCases: [
