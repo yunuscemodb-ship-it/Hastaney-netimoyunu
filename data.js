@@ -1,4 +1,4 @@
-// data.js - Hastane Yönetimi Oyunu Veri Mimarisi (v5 - Şube Ağı)
+// data.js - Hastane Yönetimi Idle Veri Mimarisi (v6)
 
 const GAME_DATA = {
   weekDays: ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
@@ -15,30 +15,29 @@ const GAME_DATA = {
     { id: "r3", name: "Kuzey Eğitim Araştırma", baseScore: 50 }
   ],
 
-  // YENİ: Türkiye & Avrupa Şube Ağı
   cities: [
     { id: "izmir", name: "İzmir (Merkez)", region: "Ege", openCost: 0, dailyNet: 0, meritPerDay: 0, repBonus: 0, perk: "Başlangıç hastanen burada." },
-    { id: "ankara", name: "Ankara", region: "İç Anadolu", openCost: 45000, dailyNet: 3200, meritPerDay: 3, repBonus: 4, perk: "Bakanlık yakınlığı: +3 günlük Liyakat." },
+    { id: "ankara", name: "Ankara", region: "İç Anadolu", openCost: 45000, dailyNet: 3200, meritPerDay: 3, repBonus: 4, perk: "Bakanlık yakınlığı: +3 Liyakat/gün." },
     { id: "bursa", name: "Bursa", region: "Marmara", openCost: 60000, dailyNet: 4800, meritPerDay: 2, repBonus: 3, perk: "Sanayi bölgesi: Düzenli yüksek gelir." },
-    { id: "antalya", name: "Antalya", region: "Akdeniz", openCost: 85000, dailyNet: 7200, meritPerDay: 2, repBonus: 6, perk: "Sağlık turizmi merkezi: Yüksek gelir + itibar." },
-    { id: "konya", name: "Konya", region: "İç Anadolu", openCost: 70000, dailyNet: 5400, meritPerDay: 3, repBonus: 3, perk: "Geniş hasta havuzu ve devlet teşviği." },
-    { id: "adana", name: "Adana", region: "Akdeniz", openCost: 90000, dailyNet: 6800, meritPerDay: 2, repBonus: 4, perk: "Bölgesel talep yüksek, kârlı şube." },
+    { id: "antalya", name: "Antalya", region: "Akdeniz", openCost: 85000, dailyNet: 7200, meritPerDay: 2, repBonus: 6, perk: "Sağlık turizmi merkezi." },
+    { id: "konya", name: "Konya", region: "İç Anadolu", openCost: 70000, dailyNet: 5400, meritPerDay: 3, repBonus: 3, perk: "Geniş hasta havuzu ve teşvik." },
+    { id: "adana", name: "Adana", region: "Akdeniz", openCost: 90000, dailyNet: 6800, meritPerDay: 2, repBonus: 4, perk: "Bölgesel talep yüksek." },
     { id: "trabzon", name: "Trabzon", region: "Karadeniz", openCost: 110000, dailyNet: 8500, meritPerDay: 4, repBonus: 5, perk: "Doğu Karadeniz referans merkezi." },
-    { id: "istanbul", name: "İstanbul", region: "Marmara", openCost: 180000, dailyNet: 16500, meritPerDay: 5, repBonus: 10, perk: "En yüksek hasta ve döner sermaye potansiyeli." },
-    { id: "germany", name: "Almanya (Berlin)", region: "Avrupa / Yurt Dışı", openCost: 320000, dailyNet: 32000, meritPerDay: 8, repBonus: 18, perk: "Uluslararası sağlık zinciri zirvesi!" }
+    { id: "istanbul", name: "İstanbul", region: "Marmara", openCost: 180000, dailyNet: 16500, meritPerDay: 5, repBonus: 10, perk: "En yüksek döner sermaye potansiyeli." },
+    { id: "germany", name: "Almanya (Berlin)", region: "Avrupa", openCost: 320000, dailyNet: 32000, meritPerDay: 8, repBonus: 18, perk: "Uluslararası sağlık zinciri zirvesi!" }
   ],
 
   tiers: [
     { id: 0, name: "Semt Kliniği / ASM", minReputation: 0, minMerit: 0, dailyPatientsBase: 35, baseGeneralBudget: 120000, baseRevenuePerPatient: 190, dailyFixedCost: 2200, unlocks: "Temel Poliklinik ve Döner Sermaye" },
     { id: 1, name: "İlçe Devlet Hastanesi", minReputation: 58, minMerit: 80, dailyPatientsBase: 85, baseGeneralBudget: 280000, baseRevenuePerPatient: 270, dailyFixedCost: 5200, unlocks: "Banka Kredileri ve Gelişmiş Birimler" },
-    { id: 2, name: "Bölge Eğitim ve Araştırma Hastanesi", minReputation: 72, minMerit: 240, dailyPatientsBase: 160, baseGeneralBudget: 600000, baseRevenuePerPatient: 400, dailyFixedCost: 11000, unlocks: "Bakanlık Proje Hibeleri ve Politikalar" },
+    { id: 2, name: "Bölge Eğitim ve Araştırma Hastanesi", minReputation: 72, minMerit: 240, dailyPatientsBase: 160, baseGeneralBudget: 600000, baseRevenuePerPatient: 400, dailyFixedCost: 11000, unlocks: "Bakanlık Hibeleri ve Politikalar" },
     { id: 3, name: "Şehir / Referans Hastanesi", minReputation: 85, minMerit: 500, dailyPatientsBase: 280, baseGeneralBudget: 1200000, baseRevenuePerPatient: 560, dailyFixedCost: 22000, unlocks: "CB Özel Ödenekleri & AAA Kredi" }
   ],
 
   departments: [
     { id: "polyclinic", name: "Poliklinik Odaları", desc: "Günlük hasta kapasitesini artırır.", baseCost: 12000, costGrowth: 1.48, maxLevel: 10, capacityPerLevel: 16, revPerLevel: 0, dailyCostPerLevel: 220 },
     { id: "emergency", name: "Acil Servis", desc: "Acil kapasite ve itibar kazandırır.", baseCost: 18000, costGrowth: 1.52, maxLevel: 10, capacityPerLevel: 14, revPerLevel: 25, dailyCostPerLevel: 350 },
-    { id: "lab", name: "Laboratuvar & Radyoloji", desc: "Hasta başına birim geliri (DÜS) artırır.", baseCost: 24000, costGrowth: 1.55, maxLevel: 10, capacityPerLevel: 6, revPerLevel: 50, dailyCostPerLevel: 420 },
+    { id: "lab", name: "Laboratuvar & Radyoloji", desc: "Hasta başına birim geliri artırır.", baseCost: 24000, costGrowth: 1.55, maxLevel: 10, capacityPerLevel: 6, revPerLevel: 50, dailyCostPerLevel: 420 },
     { id: "surgery", name: "Ameliyathane Bloğu", desc: "Yüksek gelir ve prestij sağlar.", baseCost: 45000, costGrowth: 1.65, maxLevel: 10, capacityPerLevel: 5, revPerLevel: 95, dailyCostPerLevel: 800 },
     { id: "inpatient", name: "Yataklı Servis & Konfor", desc: "Hasta memnuniyeti ve kapasiteyi artırır.", baseCost: 22000, costGrowth: 1.52, maxLevel: 10, capacityPerLevel: 12, revPerLevel: 20, dailyCostPerLevel: 320 },
     { id: "icu", name: "Yoğun Bakım Ünitesi (YBÜ)", desc: "Kritik vaka geliri ve yüksek itibar.", baseCost: 52000, costGrowth: 1.65, maxLevel: 8, capacityPerLevel: 4, revPerLevel: 110, dailyCostPerLevel: 950 },
@@ -56,8 +55,8 @@ const GAME_DATA = {
     { id: "tech_sms", name: "Otomatik Randevu & SMS Sistemi", cost: 20000, revMult: 1.06, costMult: 0.96, rep: 3, desc: "Gelir +%6, gider -%4." },
     { id: "tech_steril", name: "Otomatik Sterilizasyon Hattı", cost: 35000, revMult: 1.05, costMult: 0.93, rep: 5, desc: "Gider -%7, itibar +5." },
     { id: "tech_ai_rad", name: "Yapay Zeka Görüntüleme Desteği", cost: 65000, revMult: 1.14, costMult: 1.0, rep: 8, desc: "Tanı gelirleri +%14." },
-    { id: "tech_jci", name: "JCI Uluslararası Akreditasyon", cost: 110000, revMult: 1.18, costMult: 0.95, rep: 15, desc: "Prestij zirvesi: Gelir +%18, İtibar +15." },
-    { id: "tech_heli", name: "Acil Helikopter Pisti", cost: 180000, revMult: 1.22, costMult: 1.0, rep: 20, desc: "Bölge Referans Merkezi: Gelir +%22, İtibar +20." }
+    { id: "tech_jci", name: "JCI Uluslararası Akreditasyon", cost: 110000, revMult: 1.18, costMult: 0.95, rep: 15, desc: "Gelir +%18, İtibar +15." },
+    { id: "tech_heli", name: "Acil Helikopter Pisti", cost: 180000, revMult: 1.22, costMult: 1.0, rep: 20, desc: "Gelir +%22, İtibar +20." }
   ],
 
   staffTypes: [
