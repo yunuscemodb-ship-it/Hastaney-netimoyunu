@@ -4,15 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
-  <title>Hastane Yönetimi Idle v10</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Hastane Yönetimi Idle v11</title>
+  <link rel="stylesheet" href="style.css?v=11" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
   <link rel="manifest" href="manifest.json" />
 </head>
 <body>
   <div id="floating-layer"></div>
-  <!-- Günlük Özet Toast Şeridi -->
   <div id="toast-bar" class="toast-bar hidden"></div>
 
   <div class="app-container">
@@ -96,10 +95,25 @@
           <div id="triage-container"></div>
         </div>
 
+        <!-- Yeni: Ekip Enerjisi / Vardiya Yorgunluğu -->
         <div class="glass-card section-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <h2>Vardiya & Gün İlerlemesi</h2>
-            <span class="sub-info" id="shift-status">Aktif</span>
+            <h2>☕ Ekip Enerjisi & Vardiya</h2>
+            <span class="sub-info" id="energy-label">%100</span>
+          </div>
+          <div class="progress-bar" style="margin-bottom:8px;">
+            <div class="progress-fill bg-emerald" id="bar-energy" style="width: 100%"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="sub-info" id="shift-status">Vardiya: Aktif</span>
+            <button class="btn-secondary" id="btn-coffee-break" style="flex:0 0 auto; padding:7px 14px;">☕ Mola Ver (-2.000 ₺)</button>
+          </div>
+        </div>
+
+        <div class="glass-card section-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h2>Gün İlerlemesi</h2>
+            <span class="sub-info" id="auto-buyer-status">Oto Stok: Kapalı</span>
           </div>
           <div class="progress-bar"><div class="progress-fill bg-blue" id="bar-day-progress" style="width: 0%"></div></div>
         </div>
@@ -125,8 +139,8 @@
 
         <div class="sub-pane active" id="sub-depts">
           <div class="glass-card section-card">
-            <h2>Bölüm Yükseltmeleri & Bakım</h2>
-            <p class="muted">Kondisyonu düşen bölümlere bakım yaparak %100 verimlilik sağla.</p>
+            <h2>Bölüm Yükseltmeleri, Uzmanlaşma & Bakım</h2>
+            <p class="muted">Seviye 3'te uzmanlaşma dalı seçebilir, düşen kondisyonu onarabilirsin.</p>
             <div id="departments-list" class="card-list"></div>
           </div>
         </div>
@@ -134,7 +148,7 @@
         <div class="sub-pane" id="sub-staff">
           <div class="glass-card section-card">
             <h2>Personel Kadrosu</h2>
-            <p class="muted">Doktor ve hemşireler gelir ve morali destekler.</p>
+            <p class="muted">Satın Alma Uzmanı işe aldığında stok %40 altına düşünce otomatik malzeme alır.</p>
             <div id="staff-list" class="card-list"></div>
           </div>
         </div>
@@ -270,7 +284,7 @@
     </nav>
   </div>
 
-  <!-- Kriz Kartı Modalı -->
+  <!-- Kriz / İhale Kartı Modalı -->
   <div class="modal-overlay hidden" id="crisis-modal">
     <div class="glass-card modal-box">
       <span class="crisis-badge" id="crisis-category">KRİZ</span>
@@ -280,8 +294,18 @@
     </div>
   </div>
 
-  <script src="data.js"></script>
-  <script src="game.js"></script>
+  <!-- Gelişmiş Çevrimdışı Raporu Modalı -->
+  <div class="modal-overlay hidden" id="offline-modal">
+    <div class="glass-card modal-box" style="border-color: rgba(52,211,153,0.45);">
+      <span class="crisis-badge" style="color:var(--emerald); background:rgba(52,211,153,0.15);">ÇEVRİMDIŞI RAPORU</span>
+      <h2>Hoş Geldin Başhekim!</h2>
+      <p id="offline-summary-text"></p>
+      <button class="btn-secondary" style="width:100%;" id="btn-close-offline">Harika, Devam Et</button>
+    </div>
+  </div>
+
+  <script src="data.js?v=11"></script>
+  <script src="game.js?v=11"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
