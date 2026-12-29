@@ -1,4 +1,4 @@
-// data.js - Hastane Yönetimi Idle Veri Mimarisi (v7)
+// data.js - Hastane Yönetimi Idle Veri Mimarisi (v8)
 
 const GAME_DATA = {
   weekDays: ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
@@ -9,13 +9,25 @@ const GAME_DATA = {
     { name: "Kış", patMult: 1.25, revMult: 1.05 }
   ],
 
+  // YENİ: Canlı Triyaj Vakaları
+  triageCases: [
+    { title: "Göğüs Ağrısı & Nefes Darlığı", desc: "62 yaş erkek, terleme ve sol kola vuran ağrı ile geldi.", correct: "red", reward: 950, rep: 2 },
+    { title: "Trafik Kazası Yaralısı", desc: "Bilinç bulanıklığı ve aktif kanama mevcut.", correct: "red", reward: 1200, rep: 3 },
+    { title: "Alerjik Şok (Anafilaksi)", desc: "Arı sokması sonrası dudaklarda şişme ve nefes darlığı.", correct: "red", reward: 1100, rep: 2 },
+    { title: "Yüksek Ateş & Boğaz Ağrısı", desc: "38.9°C ateş, genel durum stabil.", correct: "yellow", reward: 550, rep: 1 },
+    { title: "Şiddetli Karın Ağrısı", desc: "Sağ alt kadranda hassasiyet, acil tahlil gerek.", correct: "yellow", reward: 650, rep: 1 },
+    { title: "Ayak Bileği Burkulması", desc: "Şişlik var ama basabiliyor, röntgen istendi.", correct: "yellow", reward: 500, rep: 1 },
+    { title: "Rutin İlaç Yazdırma", desc: "Tansiyon ilacı yenileme talebi.", correct: "green", reward: 320, rep: 1 },
+    { title: "Hafif Soğuk Algınlığı", desc: "Burun akıntısı ve hafif öksürük.", correct: "green", reward: 280, rep: 1 },
+    { title: "Sağlık Raporu Başvurusu", desc: "Spor salonu için genel muayene.", correct: "green", reward: 350, rep: 1 }
+  ],
+
   rivals: [
     { id: "r1", name: "Merkez Şehir Hastanesi", baseScore: 76 },
     { id: "r2", name: "Özel Şifa Tıp Merkezi", baseScore: 62 },
     { id: "r3", name: "Kuzey Eğitim Araştırma", baseScore: 50 }
   ],
 
-  // Harita koordinatlı (x, y) şehirler
   cities: [
     { id: "izmir", name: "İzmir (Merkez)", region: "Ege", x: 112, y: 185, openCost: 0, dailyNet: 1500, upgradeBase: 18000, meritPerDay: 1, repBonus: 0, perk: "Ana merkez kampüsün." },
     { id: "istanbul", name: "İstanbul", region: "Marmara", x: 175, y: 88, openCost: 180000, dailyNet: 16500, upgradeBase: 85000, meritPerDay: 5, repBonus: 10, perk: "En yüksek döner sermaye potansiyeli." },
