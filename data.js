@@ -1,4 +1,4 @@
-// data.js - Hastane Yönetimi Oyunu Veri Mimarisi (v4)
+// data.js - Hastane Yönetimi Oyunu Veri Mimarisi (v5 - Şube Ağı)
 
 const GAME_DATA = {
   weekDays: ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
@@ -15,6 +15,19 @@ const GAME_DATA = {
     { id: "r3", name: "Kuzey Eğitim Araştırma", baseScore: 50 }
   ],
 
+  // YENİ: Türkiye & Avrupa Şube Ağı
+  cities: [
+    { id: "izmir", name: "İzmir (Merkez)", region: "Ege", openCost: 0, dailyNet: 0, meritPerDay: 0, repBonus: 0, perk: "Başlangıç hastanen burada." },
+    { id: "ankara", name: "Ankara", region: "İç Anadolu", openCost: 45000, dailyNet: 3200, meritPerDay: 3, repBonus: 4, perk: "Bakanlık yakınlığı: +3 günlük Liyakat." },
+    { id: "bursa", name: "Bursa", region: "Marmara", openCost: 60000, dailyNet: 4800, meritPerDay: 2, repBonus: 3, perk: "Sanayi bölgesi: Düzenli yüksek gelir." },
+    { id: "antalya", name: "Antalya", region: "Akdeniz", openCost: 85000, dailyNet: 7200, meritPerDay: 2, repBonus: 6, perk: "Sağlık turizmi merkezi: Yüksek gelir + itibar." },
+    { id: "konya", name: "Konya", region: "İç Anadolu", openCost: 70000, dailyNet: 5400, meritPerDay: 3, repBonus: 3, perk: "Geniş hasta havuzu ve devlet teşviği." },
+    { id: "adana", name: "Adana", region: "Akdeniz", openCost: 90000, dailyNet: 6800, meritPerDay: 2, repBonus: 4, perk: "Bölgesel talep yüksek, kârlı şube." },
+    { id: "trabzon", name: "Trabzon", region: "Karadeniz", openCost: 110000, dailyNet: 8500, meritPerDay: 4, repBonus: 5, perk: "Doğu Karadeniz referans merkezi." },
+    { id: "istanbul", name: "İstanbul", region: "Marmara", openCost: 180000, dailyNet: 16500, meritPerDay: 5, repBonus: 10, perk: "En yüksek hasta ve döner sermaye potansiyeli." },
+    { id: "germany", name: "Almanya (Berlin)", region: "Avrupa / Yurt Dışı", openCost: 320000, dailyNet: 32000, meritPerDay: 8, repBonus: 18, perk: "Uluslararası sağlık zinciri zirvesi!" }
+  ],
+
   tiers: [
     { id: 0, name: "Semt Kliniği / ASM", minReputation: 0, minMerit: 0, dailyPatientsBase: 35, baseGeneralBudget: 120000, baseRevenuePerPatient: 190, dailyFixedCost: 2200, unlocks: "Temel Poliklinik ve Döner Sermaye" },
     { id: 1, name: "İlçe Devlet Hastanesi", minReputation: 58, minMerit: 80, dailyPatientsBase: 85, baseGeneralBudget: 280000, baseRevenuePerPatient: 270, dailyFixedCost: 5200, unlocks: "Banka Kredileri ve Gelişmiş Birimler" },
@@ -22,7 +35,6 @@ const GAME_DATA = {
     { id: 3, name: "Şehir / Referans Hastanesi", minReputation: 85, minMerit: 500, dailyPatientsBase: 280, baseGeneralBudget: 1200000, baseRevenuePerPatient: 560, dailyFixedCost: 22000, unlocks: "CB Özel Ödenekleri & AAA Kredi" }
   ],
 
-  // 8 Yükseltilebilir Bölüm
   departments: [
     { id: "polyclinic", name: "Poliklinik Odaları", desc: "Günlük hasta kapasitesini artırır.", baseCost: 12000, costGrowth: 1.48, maxLevel: 10, capacityPerLevel: 16, revPerLevel: 0, dailyCostPerLevel: 220 },
     { id: "emergency", name: "Acil Servis", desc: "Acil kapasite ve itibar kazandırır.", baseCost: 18000, costGrowth: 1.52, maxLevel: 10, capacityPerLevel: 14, revPerLevel: 25, dailyCostPerLevel: 350 },
@@ -34,14 +46,12 @@ const GAME_DATA = {
     { id: "checkup", name: "Check-Up & Sağlık Turizmi", desc: "Yabancı ve VIP hasta geliri sağlar.", baseCost: 60000, costGrowth: 1.7, maxLevel: 6, capacityPerLevel: 6, revPerLevel: 140, dailyCostPerLevel: 700 }
   ],
 
-  // YENİ: İtibar & PR Kampanyaları (Doğrudan İtibar Kazanma)
   prCampaigns: [
     { id: "pr_social", name: "Sosyal Medya & Sağlık Bilinci", cost: 8000, rep: 3, sat: 2, merit: 10, desc: "Hızlı ve uygun maliyetli itibar artışı." },
     { id: "pr_free_check", name: "Ücretsiz Halk Sağlığı Taraması", cost: 18000, rep: 6, sat: 5, merit: 25, desc: "Toplumda güçlü güven ve yüksek itibar." },
     { id: "pr_tv", name: "Ulusal TV & Basın Röportajı", cost: 35000, rep: 12, sat: 4, merit: 45, desc: "Bölge genelinde prestij sıçraması." }
   ],
 
-  // YENİ: Kalıcı Teknoloji & Akreditasyonlar
   technologies: [
     { id: "tech_sms", name: "Otomatik Randevu & SMS Sistemi", cost: 20000, revMult: 1.06, costMult: 0.96, rep: 3, desc: "Gelir +%6, gider -%4." },
     { id: "tech_steril", name: "Otomatik Sterilizasyon Hattı", cost: 35000, revMult: 1.05, costMult: 0.93, rep: 5, desc: "Gider -%7, itibar +5." },
@@ -58,7 +68,7 @@ const GAME_DATA = {
 
   missions: [
     { id: "m_poly2", title: "Poliklinik Genişlemesi", desc: "Poliklinik Odalarını Seviye 2 yap.", check: (s) => (s.departments.polyclinic || 1) >= 2, rewardRevolving: 18000, rewardMerit: 25 },
-    { id: "m_staff5", title: "İlk Çekirdek Kadro", desc: "En az 2 Uzman Doktor ve 3 Hemşireye ulaş.", check: (s) => (s.staff.doctor || 1) >= 2 && (s.staff.nurse || 2) >= 3, rewardRevolving: 22000, rewardMerit: 35 },
+    { id: "m_branch2", title: "İlk Şubeleşme", desc: "İzmir dışında 1 yeni şehirde şube aç.", check: (s) => (s.ownedCities || ["izmir"]).length >= 2, rewardRevolving: 25000, rewardMerit: 45 },
     { id: "m_pr1", title: "Halkla İlişkiler Adımı", desc: "İtibar puanını 60 üzerine çıkar.", check: (s) => s.reputation >= 60, rewardRevolving: 25000, rewardMerit: 40 },
     { id: "m_tech1", title: "Dijital Sağlık Hamlesi", desc: "En az 1 Teknoloji / Akreditasyon aç.", check: (s) => (s.unlockedTechs || []).length >= 1, rewardRevolving: 30000, rewardMerit: 50 },
     { id: "m_tier1", title: "İlçe Hastanesi Statüsü", desc: "İlçe Devlet Hastanesi sınıfına yüksel.", check: (s) => s.tier >= 1, rewardRevolving: 50000, rewardMerit: 80 }
