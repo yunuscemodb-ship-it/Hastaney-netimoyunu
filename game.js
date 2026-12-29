@@ -1,7 +1,7 @@
-// game.js - Hastane Yönetimi Idle Motoru (v15.0 Clean UI + Dept/Staff Multipliers + Bank)
+// game.js - Hastane Yönetimi Idle Motoru (v15.1 Tek Kasa + Holding Prestiji Sınıf Sekmesinde)
 
-const SAVE_KEY = "hastane_yonetimi_idle_v15_0";
-const LEGACY_KEYS = ["hastane_yonetimi_idle_v14_3", "hastane_yonetimi_idle_v14_2", "hastane_yonetimi_idle_v14_1", "hastane_yonetimi_idle_v14", "hastane_yonetimi_idle_v13", "hastane_yonetimi_idle_v12", "hastane_yonetimi_idle_v11", "hastane_yonetimi_idle_v10"];
+const SAVE_KEY = "hastane_yonetimi_idle_v15_1";
+const LEGACY_KEYS = ["hastane_yonetimi_idle_v15_0", "hastane_yonetimi_idle_v14_3", "hastane_yonetimi_idle_v14_2", "hastane_yonetimi_idle_v14_1", "hastane_yonetimi_idle_v14"];
 const DAY_DURATION_SEC = 38;
 
 const defaultState = (prestigeCount = 0) => ({
@@ -16,31 +16,30 @@ const defaultState = (prestigeCount = 0) => ({
   totalEarned: 0,
   debtFreeDays: 0,
   energy: 100,
-  ap: 10,
+  ap: 15,
   activeResearch: null,
   completedResearches: [],
   repeatableLv: { rep_ap_lab: 0, rep_clinical_eff: 0, rep_lab_speed: 0 },
   microLv: {
-    mu_triage_pad: 0, mu_barcode: 0, mu_tea_corner: 0,
-    mu_desk: 0, mu_intern_ap: 0, mu_archive_merit: 0
+    mu_sgk_pack: 0, mu_auto_billing: 0, mu_triage_pad: 0,
+    mu_barcode: 0, mu_tea_corner: 0, mu_intern_ap: 0
   },
   leases: {},
   unlockedPerks: [],
   selectedChief: null,
   soundEnabled: true,
-  generalBudget: GAME_DATA.tiers[0].baseGeneralBudget,
-  revolvingFund: 12000 + prestigeCount * 20000,
+  revolvingFund: 35000 + prestigeCount * 45000,
   bankDeposit: 0,
-  bankInterestRate: 0.14,
+  bankInterestRate: 0.16,
   debt: 0,
-  creditScore: 20,
-  satisfaction: 70,
+  creditScore: 25,
+  satisfaction: 72,
   morale: 75,
-  reputation: 40,
+  reputation: 42,
   merit: 0,
   stock: 100,
-  stockPricePerUnit: 115,
-  investRatio: 60,
+  stockPricePerUnit: 105,
+  investRatio: 65,
   branchLevels: { izmir: 1 },
   selectedCityId: "izmir",
   departments: { polyclinic: 1, emergency: 1, lab: 0, inpatient: 0, surgery: 0, icu: 0, physio: 0, checkup: 0 },
@@ -51,7 +50,7 @@ const defaultState = (prestigeCount = 0) => ({
   claimedMissions: [],
   selectedPolicies: {},
   claimedGrants: [],
-  logs: ["v15.0 Başladı: Temiz sekme mimarisi, bölüm/kadro çarpanları ve banka mevduatı aktif."],
+  logs: ["v15.1 Başladı: Tek Kasa modeli, yeni şefler ve Sınıf sekmesinde Holding Prestiji aktif."],
   activeCrisis: null,
   lastTick: Date.now()
 });
@@ -62,8 +61,8 @@ let gameSpeed = 1;
 let activeCase = null;
 let caseTimer = 15;
 let rushTimer = 0;
-let rushLabel = "🚑 AMBULANS KONVOYU! 1.6x Gelir";
-let rushMultVal = 1.6;
+let rushLabel = "🚑 AMBULANS KONVOYU! 1.7x Gelir";
+let rushMultVal = 1.7;
 let toastTimeout = null;
 let audioCtx = null;
 
@@ -111,9 +110,9 @@ function loadState() {
     return {
       ...defaultState(p.prestigeCount || 0), ...p,
       bankDeposit: typeof p.bankDeposit === "number" ? p.bankDeposit : 0,
-      bankInterestRate: typeof p.bankInterestRate === "number" ? p.bankInterestRate : 0.14,
+      bankInterestRate: typeof p.bankInterestRate === "number" ? p.bankInterestRate : 0.16,
       energy: typeof p.energy === "number" ? p.energy : 100,
-      ap: typeof p.ap === "number" ? p.ap : 10,
+      ap: typeof p.ap === "number" ? p.ap : 15,
       completedResearches: p.completedResearches || [],
       repeatableLv: { ...defaultState().repeatableLv, ...(p.repeatableLv || {}) },
       microLv: { ...defaultState().microLv, ...(p.microLv || {}) },
@@ -163,12 +162,12 @@ function getMicroCost(mu) { return Math.round(mu.baseCost * Math.pow(mu.growth, 
 function getDepartmentMultipliers() {
   const d = state.departments || {};
   return {
-    revMult: 1 + (d.polyclinic || 0) * 0.006 + (d.emergency || 0) * 0.009 + (d.surgery || 0) * 0.014,
-    researchSpeedMult: 1 + (d.lab || 0) * 0.010,
-    apPerSec: (d.icu || 0) * 0.008,
-    stockSaveMult: Math.max(0.70, 1 - (d.physio || 0) * 0.006),
-    meritMult: 1 + (d.checkup || 0) * 0.012,
-    dailyMoraleBonus: (d.inpatient || 0) * 0.08
+    revMult: 1 + (d.polyclinic || 0) * 0.010 + (d.emergency || 0) * 0.013 + (d.surgery || 0) * 0.018 + (d.checkup || 0) * 0.016,
+    researchSpeedMult: 1 + (d.lab || 0) * 0.014,
+    apPerSec: (d.icu || 0) * 0.010,
+    stockSaveMult: Math.max(0.65, 1 - (d.physio || 0) * 0.008),
+    meritMult: 1 + (d.checkup || 0) * 0.016,
+    dailyMoraleBonus: (d.inpatient || 0) * 0.1
   };
 }
 
@@ -178,21 +177,21 @@ function getStaffMultipliers() {
   const sup = state.staff.support || 0;
   const buyer = state.staff.buyer || 0;
   return {
-    revMult: 1 + doc * 0.018 + nurse * 0.012 + sup * 0.008,
-    apMult: 1 + buyer * 0.01,
-    apPerSec: doc * 0.015,
-    researchSpeedMult: 1 + doc * 0.05,
-    stockSaveMult: Math.max(0.65, 1 - sup * 0.008)
+    revMult: 1 + doc * 0.024 + nurse * 0.016 + sup * 0.012 + buyer * 0.015,
+    apMult: 1 + buyer * 0.015,
+    apPerSec: doc * 0.02,
+    researchSpeedMult: 1 + doc * 0.06,
+    stockSaveMult: Math.max(0.60, 1 - sup * 0.01)
   };
 }
 
-function getBankDailyInterest() { return (state.bankDeposit || 0) * (state.bankInterestRate || 0.14) / 30; }
+function getBankDailyInterest() { return (state.bankDeposit || 0) * (state.bankInterestRate || 0.16) / 30; }
 
 function getRevolvingMoraleMult() {
-  const incentivePct = 100 - (state.investRatio ?? 60);
-  if (incentivePct >= 50) return 1.08;
-  if (incentivePct >= 40) return 1.03;
-  if (incentivePct <= 20) return 0.94;
+  const incentivePct = 100 - (state.investRatio ?? 65);
+  if (incentivePct >= 45) return 1.10;
+  if (incentivePct >= 35) return 1.05;
+  if (incentivePct <= 15) return 0.96;
   return 1.0;
 }
 
@@ -207,9 +206,9 @@ function updateRevolvingLabels() {
 
 function getMilestoneMult(lvl) {
   let m = 1;
-  if (lvl >= 5) m *= 1.35;
-  if (lvl >= 10) m *= 1.65;
-  if (lvl >= 20) m *= 2.1;
+  if (lvl >= 5) m *= 1.4;
+  if (lvl >= 10) m *= 1.75;
+  if (lvl >= 20) m *= 2.25;
   return m;
 }
 
@@ -218,7 +217,7 @@ function getDeptStaffingRatio(dept) {
   if (lvl <= 0 || !dept.staffKey) return 1;
   const needed = Math.max(1, Math.ceil(lvl * (dept.staffPerDeptLv || 0.5)));
   const have = state.staff[dept.staffKey] || 0;
-  return clamp(0.50 + (have / needed) * 0.50, 0.50, 1.0);
+  return clamp(0.60 + (have / needed) * 0.40, 0.60, 1.0);
 }
 
 function getOverallStaffingRatio() {
@@ -231,22 +230,23 @@ function getOverallStaffingRatio() {
 
 function getPassiveApPerSec() {
   const labLv = state.repeatableLv.rep_ap_lab || 0;
-  const perkAp = hasPerk("perk_regional_sevk") ? 0.05 : 0;
+  const perkAp = hasPerk("perk_regional_sevk") ? 0.06 : 0;
+  const chiefAp = state.selectedChief === "procurement_chief" ? 0.04 : 0;
   const staffM = getStaffMultipliers();
   const deptM = getDepartmentMultipliers();
-  return (labLv * 0.06 + perkAp + getMicroLv("mu_intern_ap") * 0.02 + staffM.apPerSec + deptM.apPerSec) * staffM.apMult;
+  return (labLv * 0.08 + perkAp + chiefAp + getMicroLv("mu_intern_ap") * 0.03 + staffM.apPerSec + deptM.apPerSec) * staffM.apMult;
 }
 
 function getResearchSpeed() {
   const speedLv = state.repeatableLv.rep_lab_speed || 0;
-  return getStaffMultipliers().researchSpeedMult * getDepartmentMultipliers().researchSpeedMult + speedLv * 0.07;
+  return getStaffMultipliers().researchSpeedMult * getDepartmentMultipliers().researchSpeedMult + speedLv * 0.10;
 }
 
 function getTriageDuration() { return (state.selectedChief === "emergency_chief" ? 19 : 15) + (hasRes("res_ai_triage") ? 3 : 0); }
 
 function spawnNewCase() {
   const pick = GAME_DATA.triageCases[Math.floor(Math.random() * GAME_DATA.triageCases.length)];
-  activeCase = { ...pick, isVip: Math.random() < 0.14 };
+  activeCase = { ...pick, isVip: Math.random() < 0.16 };
   caseTimer = getTriageDuration();
   renderTriage();
 }
@@ -262,10 +262,10 @@ function getAchievementBonuses() {
   return { revBonus, triageBonus };
 }
 
-function getEnergyMult() { return state.energy >= 50 ? 1.0 : (state.energy >= 25 ? 0.82 : 0.62); }
-function getPrestigeMult() { return 1 + (state.prestigeCount || 0) * 0.4; }
+function getEnergyMult() { return state.energy >= 50 ? 1.05 : (state.energy >= 25 ? 0.88 : 0.70); }
+function getPrestigeMult() { return 1 + (state.prestigeCount || 0) * 0.5; }
 function getRushMult() { return rushTimer > 0 ? rushMultVal : 1; }
-function getComboMult() { return Math.min(1.8, 1 + (state.combo || 0) * 0.06); }
+function getComboMult() { return Math.min(2.0, 1 + (state.combo || 0) * 0.08); }
 function getCurrentTier() { return GAME_DATA.tiers[state.tier]; }
 function getSeason() { return GAME_DATA.seasons[Math.floor(((state.day - 1) % 120) / 30)]; }
 function getWeekDay() { return GAME_DATA.weekDays[(state.day - 1) % 7]; }
@@ -278,7 +278,7 @@ function getCreditRating() {
 
 function getBranchUpgradeCost(city) {
   const lvl = state.branchLevels[city.id] || 0;
-  return Math.round(city.upgradeBase * Math.pow(1.65, Math.max(0, lvl - 1)));
+  return Math.round(city.upgradeBase * Math.pow(1.60, Math.max(0, lvl - 1)));
 }
 
 function getBranchTotals() {
@@ -322,7 +322,7 @@ function getHospitalStats() {
     const lvl = state.departments[d.id] || 0;
     if (lvl <= 0) continue;
     const cond = (state.deptCondition[d.id] ?? 100) / 100;
-    const eff = (0.6 + cond * 0.4) * getDeptStaffingRatio(d) * getMilestoneMult(lvl);
+    const eff = (0.68 + cond * 0.32) * getDeptStaffingRatio(d) * getMilestoneMult(lvl);
     let capMult = 1, revMult = 1;
     const specId = state.deptSpec[d.id];
     if (specId && GAME_DATA.specializations[d.id]) {
@@ -340,8 +340,8 @@ function getHospitalStats() {
     staffCost += count * s.dailySalary; staffMorale += count * s.moraleEffect;
   }
   return {
-    totalCapacity: tier.dailyPatientsBase + deptCap * 0.45 + staffCap * 0.55,
-    revPerPatient: tier.baseRevenuePerPatient + deptRev * 0.55 + staffRev * 0.45,
+    totalCapacity: tier.dailyPatientsBase + deptCap * 0.55 + staffCap * 0.65,
+    revPerPatient: tier.baseRevenuePerPatient + deptRev * 0.65 + staffRev * 0.55,
     extraDailyCost: deptCost + staffCost, staffMorale
   };
 }
@@ -351,13 +351,20 @@ function getModifiers() {
   const effLv = state.repeatableLv.rep_clinical_eff || 0;
   const staffM = getStaffMultipliers();
   const deptM = getDepartmentMultipliers();
-  let revMult = getPrestigeMult() * staffM.revMult * deptM.revMult * (1 + ach.revBonus) * (1 + effLv * 0.04) * (state.selectedChief === "deputy_chief" ? 1.08 : 1) * getEnergyMult();
-  if (hasRes("res_fast_track_pro")) revMult *= 1.10;
-  if (hasPerk("perk_fast_permit")) revMult *= 1.06;
-  if (hasPerk("perk_regional_sevk")) revMult *= 1.09;
+  const chiefRev =
+    state.selectedChief === "deputy_chief" ? 1.12 :
+    state.selectedChief === "billing_chief" ? 1.16 : 1.0;
 
-  let costMult = state.selectedChief === "finance_chief" ? 0.88 : 1;
-  let patMult = 1, dailyMorale = deptM.dailyMoraleBonus, meritPerDay = 1;
+  let revMult = getPrestigeMult() * staffM.revMult * deptM.revMult * (1 + ach.revBonus) * (1 + effLv * 0.07) * (1 + getMicroLv("mu_sgk_pack") * 0.07) * chiefRev * getEnergyMult();
+  if (hasRes("res_fast_track_pro")) revMult *= 1.16;
+  if (hasPerk("perk_fast_permit")) revMult *= 1.10;
+  if (hasPerk("perk_regional_sevk")) revMult *= 1.15;
+
+  let costMult = 1.0;
+  if (state.selectedChief === "finance_chief") costMult *= 0.86;
+  if (state.selectedChief === "billing_chief") costMult *= 0.92;
+
+  let patMult = 1, dailyMorale = deptM.dailyMoraleBonus, meritPerDay = 1.5;
 
   for (const cat of GAME_DATA.policies) {
     const opt = cat.options.find(o => o.id === state.selectedPolicies[cat.id]);
@@ -382,8 +389,14 @@ function getModifiers() {
   }
   return {
     revMult, costMult, patMult, dailyMorale, meritPerDay, meritMult: deptM.meritMult,
-    triageBonus: ach.triageBonus + (hasRes("res_ai_triage") ? 0.12 : 0) + getMicroLv("mu_triage_pad") * 0.04
+    triageBonus: ach.triageBonus + (hasRes("res_ai_triage") ? 0.18 : 0) + getMicroLv("mu_triage_pad") * 0.08
   };
+}
+
+function getStockDiscountMult() {
+  let m = hasRes("res_bulk_buy") ? 0.80 : 1.0;
+  if (state.selectedChief === "procurement_chief") m *= 0.78;
+  return m;
 }
 
 function getIncomePerSec() {
@@ -394,21 +407,28 @@ function getIncomePerSec() {
   const season = getSeason();
   const dayName = getWeekDay();
   const isFirst = getLeagueStandings()[0].isPlayer;
-  const dayMult = dayName === "Pazartesi" ? 1.15 : (dayName === "Cumartesi" || dayName === "Pazar" ? 0.85 : 1.0);
-  const satFactor = 0.65 + (state.satisfaction / 100) * 0.55;
-  const dailyPatients = hStats.totalCapacity * satFactor * mods.patMult * season.patMult * dayMult * (isFirst ? 1.12 : 1);
+  const dayMult = dayName === "Pazartesi" ? 1.18 : (dayName === "Cumartesi" || dayName === "Pazar" ? 0.92 : 1.0);
+  const satFactor = 0.75 + (state.satisfaction / 100) * 0.55;
+  const dailyPatients = hStats.totalCapacity * satFactor * mods.patMult * season.patMult * dayMult * (isFirst ? 1.15 : 1);
   const dailyGross = dailyPatients * hStats.revPerPatient * mods.revMult * season.revMult * getRevolvingMoraleMult();
-  const dailyInvestShare = dailyGross * (state.investRatio / 100) + bTotals.dailyNet * 0.65 + leaseNet * 0.65;
+  const dailyIncome = dailyGross * (state.investRatio / 100) + bTotals.dailyNet * 0.80 + leaseNet * 0.80 + getBankDailyInterest();
+  const dailyFixedCost = (getCurrentTier().dailyFixedCost + hStats.extraDailyCost) * mods.costMult;
+  const debtDailyInterest = state.debt > 0 ? (state.debt * getCreditRating().interestRate) / 365 : 0;
+  const dailyExpense = dailyFixedCost + debtDailyInterest;
+
   return {
-    perSec: (dailyInvestShare / DAY_DURATION_SEC) * getRushMult(),
+    incomePerSec: (dailyIncome / DAY_DURATION_SEC) * getRushMult(),
+    expensePerSec: dailyExpense / DAY_DURATION_SEC,
+    netPerSec: (dailyIncome / DAY_DURATION_SEC) * getRushMult() - (dailyExpense / DAY_DURATION_SEC),
     dailyPatients: Math.round(dailyPatients),
-    dailyGross: Math.round(dailyGross),
-    dailyFixedCost: (getCurrentTier().dailyFixedCost + hStats.extraDailyCost) * mods.costMult
+    dailyIncome: Math.round(dailyIncome),
+    dailyExpense: Math.round(dailyExpense),
+    dailyNet: Math.round(dailyIncome - dailyExpense)
   };
 }
 
 function getManualClickGain() {
-  return Math.round(getHospitalStats().revPerPatient * getModifiers().revMult * getComboMult() * getRushMult() * 0.45 * (1 + getMicroLv("mu_desk") * 0.08));
+  return Math.round(getHospitalStats().revPerPatient * getModifiers().revMult * getComboMult() * getRushMult() * 0.85 * (1 + getMicroLv("mu_auto_billing") * 0.14));
 }
 
 function completeActiveResearch() {
@@ -426,15 +446,16 @@ function completeActiveResearch() {
 function applyElapsedOffline(elapsedSec) {
   if (elapsedSec < 5) return;
   const clampedSec = Math.min(3600 * 12, elapsedSec);
-  const earned = getIncomePerSec().perSec * clampedSec * 0.45;
-  const apGain = getPassiveApPerSec() * clampedSec * 0.45;
+  const inc = getIncomePerSec();
+  const earned = Math.max(0, inc.netPerSec) * clampedSec * 0.55;
+  const apGain = getPassiveApPerSec() * clampedSec * 0.55;
   if (state.activeResearch) { state.activeResearch.remainingSec -= clampedSec * getResearchSpeed(); if (state.activeResearch.remainingSec <= 0) completeActiveResearch(); }
   if (earned > 5) { state.revolvingFund += earned; state.totalEarned += earned; }
   if (apGain > 0.2) state.ap += apGain;
   if (clampedSec >= 60 && earned > 10) {
     const mins = Math.floor(clampedSec / 60);
     const el = document.getElementById("offline-summary-text");
-    if (el) { el.innerHTML = `<strong>${mins} dk</strong> boyunca <strong>+${formatMoney(earned)}</strong> ve <strong>+${apGain.toFixed(1)} AP</strong> üretildi.`; document.getElementById("offline-modal").classList.remove("hidden"); }
+    if (el) { el.innerHTML = `<strong>${mins} dk</strong> boyunca Kasaya <strong>+${formatMoney(earned)}</strong> ve <strong>+${apGain.toFixed(1)} AP</strong> eklendi.`; document.getElementById("offline-modal").classList.remove("hidden"); }
   }
 }
 
@@ -446,8 +467,8 @@ function renderTriage() {
   const maxDur = getTriageDuration();
   const pct = clamp((caseTimer / maxDur) * 100, 0, 100);
   const barColor = pct > 50 ? "bg-emerald" : (pct > 25 ? "bg-amber" : "bg-red");
-  const vipMult = activeCase.isVip ? 2.0 : 1;
-  const reward = activeCase.reward * vipMult * (1 + state.tier * 0.35) * getPrestigeMult() * getComboMult() * (1 + getModifiers().triageBonus) * getRushMult();
+  const vipMult = activeCase.isVip ? 2.2 : 1;
+  const reward = activeCase.reward * vipMult * (1 + state.tier * 0.45) * getPrestigeMult() * getComboMult() * (1 + getModifiers().triageBonus) * getRushMult();
   el.innerHTML = `
     <div class="triage-case" style="${activeCase.isVip ? "border-color: rgba(251,191,36,0.85);" : ""}">
       <div class="triage-header">
@@ -493,7 +514,7 @@ function renderResearch() {
 }
 
 function renderLeases() {
-  document.getElementById("leases-list").innerHTML = GAME_DATA.leases.map(l => `<div class="item-card"><h3>${l.name} <span class="text-emerald">(${state.leases[l.id] || 0})</span></h3><p>${l.desc} • +${formatMoney((l.dailyProfit * 0.65) / DAY_DURATION_SEC)}/sn</p><button class="btn-secondary" style="width:100%; margin-top:6px;" ${state.revolvingFund >= l.cost ? "" : "disabled"} onclick="buyLease('${l.id}')">Kirala (${formatMoney(l.cost)})</button></div>`).join("");
+  document.getElementById("leases-list").innerHTML = GAME_DATA.leases.map(l => `<div class="item-card"><h3>${l.name} <span class="text-emerald">(${state.leases[l.id] || 0})</span></h3><p>${l.desc} • +${formatMoney((l.dailyProfit * 0.80) / DAY_DURATION_SEC)}/sn</p><button class="btn-secondary" style="width:100%; margin-top:6px;" ${state.revolvingFund >= l.cost ? "" : "disabled"} onclick="buyLease('${l.id}')">Kirala (${formatMoney(l.cost)})</button></div>`).join("");
 }
 
 function renderPerks() {
@@ -504,10 +525,13 @@ function renderPerks() {
 }
 
 function renderTopStats() {
-  const tier = getCurrentTier(), rating = getCreditRating(), inc = getIncomePerSec(), staffingPct = Math.round(getOverallStaffingRatio() * 100);
-  document.getElementById("hospital-tier").textContent = tier.name;
+  const rating = getCreditRating(), inc = getIncomePerSec(), staffingPct = Math.round(getOverallStaffingRatio() * 100);
+  document.getElementById("hospital-tier").textContent = getCurrentTier().name;
   document.getElementById("calendar-display").textContent = `${getWeekDay()} • ${getSeason().name} • Gün ${state.day}`;
-  document.getElementById("stat-per-sec").textContent = `+${formatMoney(idlePaused ? 0 : inc.perSec * gameSpeed)}`;
+  const netShown = idlePaused ? 0 : inc.netPerSec * gameSpeed;
+  const netEl = document.getElementById("stat-net-sec");
+  netEl.textContent = `${netShown >= 0 ? "+" : ""}${formatMoney(netShown)}`;
+  netEl.className = `value ${netShown >= 0 ? "text-emerald" : "text-red"}`;
   document.getElementById("btn-sound").textContent = state.soundEnabled ? "🔊" : "🔇";
 
   const stEl = document.getElementById("stat-staffing");
@@ -521,16 +545,19 @@ function renderTopStats() {
   document.getElementById("auto-buyer-status").textContent = (state.staff.buyer || 0) > 0 ? `Oto Stok: Aktif (${state.staff.buyer})` : "Oto Stok: Kapalı";
 
   const netPreview = document.getElementById("daily-net-preview");
-  if (netPreview) netPreview.textContent = `Net: ${formatMoney(inc.dailyGross * (state.investRatio / 100) - inc.dailyFixedCost)}/gün`;
+  if (netPreview) netPreview.textContent = `Net: ${inc.dailyNet >= 0 ? "+" : ""}${formatMoney(inc.dailyNet)}/gün`;
 
   const rushBanner = document.getElementById("rush-banner");
   if (rushTimer > 0) { rushBanner.classList.remove("hidden"); document.getElementById("rush-title").textContent = rushLabel; document.getElementById("rush-timer").textContent = `${rushTimer}s`; }
   else rushBanner.classList.add("hidden");
 
-  document.getElementById("stat-general-budget").textContent = formatMoney(state.generalBudget);
-  document.getElementById("bar-general").style.width = `${clamp((state.generalBudget / tier.baseGeneralBudget) * 100, 0, 100)}%`;
-  document.getElementById("stat-revolving").textContent = formatMoney(state.revolvingFund);
+  const cashEl = document.getElementById("stat-cash");
+  cashEl.textContent = formatMoney(state.revolvingFund);
+  cashEl.className = `stat-value ${state.revolvingFund >= 0 ? "text-emerald" : "text-red"}`;
   document.getElementById("stat-credit-grade").textContent = `Kredi: ${rating.grade}`;
+  document.getElementById("stat-flow").textContent = `+${Math.round(inc.incomePerSec)} / -${Math.round(inc.expensePerSec)}`;
+  document.getElementById("stat-daily-net").textContent = `Günlük Net: ${inc.dailyNet >= 0 ? "+" : ""}${formatMoney(inc.dailyNet)}`;
+
   document.getElementById("stat-satisfaction").textContent = `%${Math.round(state.satisfaction)}`;
   document.getElementById("bar-satisfaction").style.width = `${clamp(state.satisfaction, 0, 100)}%`;
   document.getElementById("stat-morale").textContent = `%${Math.round(state.morale)}`;
@@ -548,8 +575,8 @@ function renderTopStats() {
 
 function renderAll() {
   renderTopStats(); renderTriage(); renderMicroUpgrades(); renderResearch(); renderLeases(); renderPerks();
-  const priceTag = state.stockPricePerUnit <= 95 ? "📉 İNDİRİM" : (state.stockPricePerUnit >= 155 ? "📈 PAHALI" : "Normal");
-  document.getElementById("stock-market-info").textContent = `Fiyat: ${state.stockPricePerUnit} ₺ (${priceTag}) • Stok: %${Math.round(state.stock)}`;
+  const disc = Math.round((1 - getStockDiscountMult()) * 100);
+  document.getElementById("stock-market-info").textContent = `Fiyat: ${state.stockPricePerUnit} ₺ (-%${disc} indirim) • Stok: %${Math.round(state.stock)}`;
   document.getElementById("event-log").innerHTML = state.logs.map(m => `<div class="log-item">${m}</div>`).join("");
   document.getElementById("stats-summary-box").innerHTML = `<p>Toplam: <strong class="text-emerald">${formatMoney(state.totalEarned)}</strong> • Triyaj: <strong>${state.triageSolved}</strong> • Maks Combo: <strong class="text-amber">x${state.maxCombo}</strong></p>`;
   renderPrestige(); renderMapAndBranches(); renderChiefs(); renderAchievements(); renderPR(); renderTechs(); renderRivals(); renderMissions(); renderDepartments(); renderStaff(); renderTierUpgrade(); renderBank(); renderGrants(); renderPolicies(); renderCrisisModal();
@@ -557,14 +584,19 @@ function renderAll() {
 
 function renderChiefs() { document.getElementById("chiefs-list").innerHTML = GAME_DATA.chiefs.map(c => `<div class="item-card"><h3>${c.name} ${state.selectedChief === c.id ? "✅" : ""}</h3><p>${c.desc}</p><button class="${state.selectedChief === c.id ? "btn-outline" : "btn-secondary"}" style="width:100%; margin-top:8px;" onclick="selectChief('${c.id}')">${state.selectedChief === c.id ? "Görevde" : `Ata (${c.bonusText})`}</button></div>`).join(""); }
 function renderAchievements() { document.getElementById("achievements-list").innerHTML = GAME_DATA.achievements.map(a => `<div class="item-card" style="${a.check(state) ? "" : "opacity:0.65;"}"><h3>${a.check(state) ? "🏅" : "🔒"} ${a.name}</h3><p>${a.desc}</p></div>`).join(""); }
-function renderPrestige() { const reqCash = 1200000 * (state.prestigeCount + 1), reqMerit = 650 * (state.prestigeCount + 1), ok = state.tier >= 2 && state.revolvingFund >= reqCash && state.merit >= reqMerit; document.getElementById("prestige-container").innerHTML = `<div class="item-card"><h3>Holding Lv ${state.prestigeCount} <span class="text-emerald">(x${getPrestigeMult().toFixed(1)})</span></h3><p>Tier 2, ${formatMoney(reqCash)}, ${reqMerit} Liyakat.</p><button class="btn-secondary" style="width:100%; margin-top:8px;" ${ok ? "" : "disabled"} onclick="doPrestige()">Holding Kur (+%40)</button></div>`; }
+function renderPrestige() {
+  const reqCash = 850000 * (state.prestigeCount + 1);
+  const reqMerit = 450 * (state.prestigeCount + 1);
+  const ok = state.tier >= 2 && state.revolvingFund >= reqCash && state.merit >= reqMerit;
+  document.getElementById("prestige-container").innerHTML = `<div class="item-card"><h3>Holding Lv ${state.prestigeCount} <span class="text-emerald">(x${getPrestigeMult().toFixed(1)})</span></h3><p>Gereken: Tier 2 • Kasa: ${formatMoney(reqCash)} • Liyakat: ${reqMerit} (Her Holding +50% Gelir ve +45.000 ₺ başlangıç kasası)</p><button class="btn-secondary" style="width:100%; margin-top:8px;" ${ok ? "" : "disabled"} onclick="doPrestige()">Holding Kur (+%50)</button></div>`;
+}
 
 function renderMapAndBranches() {
   const lockMsg = document.getElementById("branches-lock-msg"), area = document.getElementById("branches-unlocked-area");
-  if (state.tier < 1) { lockMsg.innerHTML = `<div class="item-card"><p>🔒 Harita Tier 1 ile açılır. (İtibar: ${Math.round(state.reputation)}/58 • Liyakat: ${Math.round(state.merit)}/160)</p></div>`; area.style.display = "none"; return; }
+  if (state.tier < 1) { lockMsg.innerHTML = `<div class="item-card"><p>🔒 Harita Tier 1 ile açılır. (İtibar: ${Math.round(state.reputation)}/54 • Liyakat: ${Math.round(state.merit)}/130)</p></div>`; area.style.display = "none"; return; }
   lockMsg.innerHTML = ""; area.style.display = "block";
   const bTotals = getBranchTotals();
-  document.getElementById("branches-summary").innerHTML = `<div style="display:flex; justify-content:space-between;"><div><strong>Şube:</strong> ${bTotals.count}/${GAME_DATA.cities.length}</div><div class="text-emerald"><strong>+${formatMoney((bTotals.dailyNet * 0.65) / DAY_DURATION_SEC)}</strong>/sn</div></div>`;
+  document.getElementById("branches-summary").innerHTML = `<div style="display:flex; justify-content:space-between;"><div><strong>Şube:</strong> ${bTotals.count}/${GAME_DATA.cities.length}</div><div class="text-emerald"><strong>+${formatMoney((bTotals.dailyNet * 0.80) / DAY_DURATION_SEC)}</strong>/sn</div></div>`;
   const izmir = GAME_DATA.cities[0];
   let linksSvg = "", pinsSvg = "";
   for (const c of GAME_DATA.cities) {
@@ -587,7 +619,7 @@ function renderDepartments() {
   document.getElementById("departments-list").innerHTML =
     `<div class="item-card" style="grid-column:1/-1;"><p><strong>Bölüm Çarpanları:</strong> Gelir x${dm.revMult.toFixed(2)} • Ar-Ge x${dm.researchSpeedMult.toFixed(2)} • AP +${dm.apPerSec.toFixed(3)}/sn • Liyakat x${dm.meritMult.toFixed(2)} • Stok x${dm.stockSaveMult.toFixed(2)}</p></div>` +
     GAME_DATA.departments.map(d => {
-      const lvl = state.departments[d.id] || 0, cond = Math.round(state.deptCondition[d.id] ?? 100), ratio = Math.round(getDeptStaffingRatio(d) * 100), cost1 = getDeptCostAtLevel(d, lvl), bulk5 = getDeptBulkCost(d, 5), repairCost = Math.round((100 - cond) * 150 * Math.max(1, lvl));
+      const lvl = state.departments[d.id] || 0, cond = Math.round(state.deptCondition[d.id] ?? 100), ratio = Math.round(getDeptStaffingRatio(d) * 100), cost1 = getDeptCostAtLevel(d, lvl), bulk5 = getDeptBulkCost(d, 5), repairCost = Math.round((100 - cond) * 120 * Math.max(1, lvl));
       return `<div class="item-card"><h3>${d.name} <span class="text-blue">(Lv ${lvl}/${d.maxLevel})</span></h3><p>${d.desc} • Kadro: %${ratio}</p>${lvl > 0 ? `<div style="margin:6px 0;"><div class="progress-bar"><div class="progress-fill ${cond > 60 ? "bg-emerald" : "bg-amber"}" style="width:${cond}%"></div></div></div>` : ""}<div class="btn-row"><button class="btn-secondary" ${lvl < d.maxLevel && state.revolvingFund >= cost1 ? "" : "disabled"} onclick="upgradeDept('${d.id}', 1)">${lvl >= d.maxLevel ? "Maks" : `+1 (${formatMoney(cost1)})`}</button>${lvl < d.maxLevel && bulk5.actualCount > 1 ? `<button class="btn-outline" ${state.revolvingFund >= bulk5.total ? "" : "disabled"} onclick="upgradeDept('${d.id}', ${bulk5.actualCount})">+${bulk5.actualCount}</button>` : ""}${lvl > 0 && cond < 95 ? `<button class="btn-outline" ${state.revolvingFund >= repairCost ? "" : "disabled"} onclick="repairDept('${d.id}')">🔧</button>` : ""}</div></div>`;
     }).join("");
 }
@@ -603,7 +635,7 @@ function renderTierUpgrade() {
   const next = GAME_DATA.tiers[state.tier + 1], el = document.getElementById("tier-upgrade-container");
   if (!next) { el.innerHTML = `<p class="muted">Zirvedesin: <strong>${getCurrentTier().name}</strong> 🏆</p>`; return; }
   const ok = state.reputation >= next.minReputation && state.merit >= next.minMerit;
-  el.innerHTML = `<div class="item-card"><h3>${next.name}</h3><p>İtibar ${Math.round(state.reputation)}/${next.minReputation} • Liyakat ${Math.round(state.merit)}/${next.minMerit}</p><button class="btn-secondary" style="width:100%; margin-top:8px;" ${ok ? "" : "disabled"} onclick="upgradeTier()">Sınıf Atla</button></div>`;
+  el.innerHTML = `<div class="item-card"><h3>${next.name}</h3><p>İtibar ${Math.round(state.reputation)}/${next.minReputation} • Liyakat ${Math.round(state.merit)}/${next.minMerit} • ${next.unlocks}</p><button class="btn-secondary" style="width:100%; margin-top:8px;" ${ok ? "" : "disabled"} onclick="upgradeTier()">Sınıf Atla</button></div>`;
 }
 
 function renderBank() {
@@ -616,9 +648,8 @@ function renderPolicies() { document.getElementById("policies-list").innerHTML =
 function renderCrisisModal() { const m = document.getElementById("crisis-modal"); if (!state.activeCrisis) { m.classList.add("hidden"); return; } m.classList.remove("hidden"); document.getElementById("crisis-category").textContent = state.activeCrisis.category; document.getElementById("crisis-title").textContent = state.activeCrisis.title; document.getElementById("crisis-text").textContent = state.activeCrisis.text; document.getElementById("crisis-choices").innerHTML = state.activeCrisis.choices.map((c, i) => `<button class="choice-btn" onclick="resolveCrisis(${i})">${c.label}</button>`).join(""); }
 
 function finishDay() {
-  const tier = getCurrentTier(), mods = getModifiers(), rating = getCreditRating(), inc = getIncomePerSec(), bTotals = getBranchTotals(), staffM = getStaffMultipliers(), deptM = getDepartmentMultipliers();
-  if (state.generalBudget >= inc.dailyFixedCost) state.generalBudget -= inc.dailyFixedCost;
-  else { state.revolvingFund -= (inc.dailyFixedCost - state.generalBudget); state.generalBudget = 0; }
+  const mods = getModifiers(), inc = getIncomePerSec(), bTotals = getBranchTotals(), staffM = getStaffMultipliers(), deptM = getDepartmentMultipliers();
+  state.revolvingFund -= inc.dailyExpense;
   const bankGain = getBankDailyInterest();
   if (bankGain > 0) { state.bankDeposit += bankGain; addLog(`🏦 Faiz: +${formatMoney(bankGain)}`); }
   const wearAmt = hasRes("res_low_wear") ? 2 : 4;
@@ -627,95 +658,54 @@ function finishDay() {
     if (lvl > 0) {
       state.deptCondition[d.id] = clamp((state.deptCondition[d.id] ?? 100) - wearAmt, 25, 100);
       if (hasRes("res_auto_repair") && state.deptCondition[d.id] < 60) {
-        const repCost = Math.round((100 - state.deptCondition[d.id]) * 120 * lvl);
+        const repCost = Math.round((100 - state.deptCondition[d.id]) * 100 * lvl);
         if (state.revolvingFund >= repCost) { state.revolvingFund -= repCost; state.deptCondition[d.id] = 100; }
       }
     }
   }
-  const stockMult = Math.max(0.4, 1 - getMicroLv("mu_barcode") * 0.06) * staffM.stockSaveMult * deptM.stockSaveMult;
-  state.stock = clamp(state.stock - clamp(Math.round(inc.dailyPatients * 0.1 * stockMult), 1, 12), 0, 100);
+  const stockMult = Math.max(0.35, 1 - getMicroLv("mu_barcode") * 0.08) * staffM.stockSaveMult * deptM.stockSaveMult;
+  state.stock = clamp(state.stock - clamp(Math.round(inc.dailyPatients * 0.08 * stockMult), 1, 10), 0, 100);
   if ((state.staff.buyer || 0) > 0 && state.stock < 40) {
-    const buyAmt = Math.min(60, 100 - state.stock), cost = Math.round(buyAmt * state.stockPricePerUnit * Math.max(0.65, (1 - state.staff.buyer * 0.05) * (hasRes("res_bulk_buy") ? 0.85 : 1)));
+    const buyAmt = Math.min(60, 100 - state.stock), cost = Math.round(buyAmt * state.stockPricePerUnit * Math.max(0.55, (1 - state.staff.buyer * 0.05) * getStockDiscountMult()));
     if (state.revolvingFund >= cost) { state.revolvingFund -= cost; state.stock = clamp(state.stock + buyAmt, 0, 100); }
   }
-  state.stockPricePerUnit = Math.round(75 + Math.random() * 110);
-  if (state.debt > 0) { state.revolvingFund -= (state.debt * rating.interestRate) / 365; state.debtFreeDays = 0; }
-  else state.debtFreeDays = (state.debtFreeDays || 0) + 1;
-  state.morale = clamp(state.morale + mods.dailyMorale + ((100 - state.investRatio) >= 40 ? 0.8 : -1), 0, 100);
-  state.satisfaction = clamp(state.satisfaction + (state.morale > 55 ? 0.6 : -0.8), 0, 100);
-  state.reputation = clamp(state.reputation + (state.satisfaction > 68 ? 0.5 : 0), 0, 100);
-  state.merit += (mods.meritPerDay + bTotals.meritPerDay) * (1 + getMicroLv("mu_archive_merit") * 0.05) * mods.meritMult;
-  state.ap += (1.5 + Math.floor((state.staff.doctor || 0) * 0.35)) * staffM.apMult;
-  showToast(`Gün ${state.day} • Gider: -${formatMoney(inc.dailyFixedCost)}`);
+  state.stockPricePerUnit = Math.round(70 + Math.random() * 100);
+  if (state.debt <= 0) state.debtFreeDays = (state.debtFreeDays || 0) + 1;
+  else state.debtFreeDays = 0;
+  state.morale = clamp(state.morale + mods.dailyMorale + ((100 - state.investRatio) >= 35 ? 1.0 : -0.6), 0, 100);
+  state.satisfaction = clamp(state.satisfaction + (state.morale > 55 ? 0.8 : -0.6), 0, 100);
+  state.reputation = clamp(state.reputation + (state.satisfaction > 65 ? 0.7 : 0), 0, 100);
+  state.merit += (mods.meritPerDay + bTotals.meritPerDay) * mods.meritMult;
+  state.ap += (2.0 + Math.floor((state.staff.doctor || 0) * 0.45)) * staffM.apMult;
+  showToast(`Gün ${state.day} • Net: ${inc.dailyNet >= 0 ? "+" : ""}${formatMoney(inc.dailyNet)}`);
   state.day += 1;
-  if (state.day % 30 === 1) state.generalBudget = tier.baseGeneralBudget;
-  if (rushTimer <= 0 && Math.random() < 0.20) { rushTimer = 15; rushMultVal = 1.6; rushLabel = "🚑 AMBULANS KONVOYU! 1.6x Gelir"; addLog(rushLabel); }
-  if (Math.random() < 0.14) state.activeCrisis = GAME_DATA.crisisCards[Math.floor(Math.random() * GAME_DATA.crisisCards.length)];
+  if (rushTimer <= 0 && Math.random() < 0.24) { rushTimer = 15; rushMultVal = 1.7; rushLabel = "🚑 AMBULANS KONVOYU! 1.7x Gelir"; addLog(rushLabel); }
+  if (Math.random() < 0.12) state.activeCrisis = GAME_DATA.crisisCards[Math.floor(Math.random() * GAME_DATA.crisisCards.length)];
   saveState(); renderAll();
 }
 
 function gameTick() {
   if (idlePaused || state.activeCrisis) return;
   if (rushTimer > 0) rushTimer -= 1;
-  const energyDrain = hasPerk("perk_night_shift") ? 0.8 : 1.0, teaMult = Math.max(0.5, 1 - getMicroLv("mu_tea_corner") * 0.05);
-  state.energy = clamp(state.energy - (rushTimer > 0 ? 0.9 : 0.35) * energyDrain * teaMult * gameSpeed, 0, 100);
+  const energyDrain = hasPerk("perk_night_shift") ? 0.8 : 1.0, teaMult = Math.max(0.45, 1 - getMicroLv("mu_tea_corner") * 0.06);
+  state.energy = clamp(state.energy - (rushTimer > 0 ? 0.85 : 0.30) * energyDrain * teaMult * gameSpeed, 0, 100);
   if (hasRes("res_auto_coffee") && state.energy <= 30 && state.revolvingFund >= 2500) { state.revolvingFund -= 2500; state.energy = 100; }
   if (state.activeResearch) { state.activeResearch.remainingSec -= getResearchSpeed() * gameSpeed; if (state.activeResearch.remainingSec <= 0) completeActiveResearch(); renderResearch(); }
   state.ap += getPassiveApPerSec() * gameSpeed;
-  const gained = getIncomePerSec().perSec * gameSpeed;
-  state.revolvingFund += gained; state.totalEarned += gained; state.dayProgress += gameSpeed;
-  if (activeCase) { caseTimer -= 1; if (caseTimer <= 0) { state.combo = 0; state.satisfaction = clamp(state.satisfaction - 1.5, 0, 100); spawnNewCase(); } else renderTriage(); }
+  const inc = getIncomePerSec();
+  const gained = inc.incomePerSec * gameSpeed;
+  const spent = inc.expensePerSec * gameSpeed;
+  state.revolvingFund += (gained - spent);
+  state.totalEarned += gained;
+  state.dayProgress += gameSpeed;
+  if (activeCase) { caseTimer -= 1; if (caseTimer <= 0) { state.combo = 0; state.satisfaction = clamp(state.satisfaction - 1.2, 0, 100); spawnNewCase(); } else renderTriage(); }
   if (state.dayProgress >= DAY_DURATION_SEC) { state.dayProgress %= DAY_DURATION_SEC; finishDay(); } else renderTopStats();
 }
 
-window.buyMicroUpgrade = function(id) { const mu = GAME_DATA.microUpgrades?.find(x => x.id === id); if (!mu) return; const lv = getMicroLv(id), cost = getMicroCost(mu); if (lv >= mu.maxLv || state.revolvingFund < cost) return; state.revolvingFund -= cost; state.microLv[id] = lv + 1; playTone(620, 0.09, "triangle"); spawnFloat(`🧩 ${mu.name} +1`, "#34d399"); saveState(); renderAll(); };
+window.buyMicroUpgrade = function(id) { const mu = GAME_DATA.microUpgrades?.find(x => x.id === id); if (!mu) return; const lv = getMicroLv(id), cost = getMicroCost(mu); if (lv >= mu.maxLv || state.revolvingFund < cost) return; state.revolvingFund -= cost; state.microLv[id] = lv + 1; playTone(620, 0.09, "triangle"); spawnFloat(`💰 ${mu.name} +1`, "#34d399"); saveState(); renderAll(); };
 window.startResearch = function(id) { const r = GAME_DATA.researches.find(x => x.id === id); if (!r || hasRes(id) || state.activeResearch || state.ap < r.apCost || state.merit < r.meritCost) return; state.ap -= r.apCost; state.merit -= r.meritCost; state.activeResearch = { id: r.id, remainingSec: r.durationSec, totalSec: r.durationSec }; saveState(); renderAll(); };
 window.boostResearch = function() { if (!state.activeResearch || state.ap < 14) return; state.ap -= 14; state.activeResearch.remainingSec = Math.max(0, state.activeResearch.remainingSec - 30); if (state.activeResearch.remainingSec <= 0) completeActiveResearch(); saveState(); renderAll(); };
 window.upgradeRepeatable = function(id) { const r = GAME_DATA.repeatableResearches.find(x => x.id === id), lv = state.repeatableLv[id] || 0; if (!r || lv >= r.maxLv) return; const cost = Math.round(r.baseAp * Math.pow(r.growth, lv)); if (state.ap < cost) return; state.ap -= cost; state.repeatableLv[id] = lv + 1; saveState(); renderAll(); };
 window.buyLease = function(id) { const l = GAME_DATA.leases.find(x => x.id === id); if (!l || state.revolvingFund < l.cost) return; state.revolvingFund -= l.cost; state.leases[id] = (state.leases[id] || 0) + 1; saveState(); renderAll(); };
 window.buyPerk = function(id) { const p = GAME_DATA.adminPerks.find(x => x.id === id); if (!p || hasPerk(id) || state.merit < p.meritCost) return; state.merit -= p.meritCost; state.unlockedPerks.push(id); saveState(); renderAll(); };
-window.handleTriage = function(choice, ev) { if (!activeCase) return; const x = ev?.clientX || window.innerWidth / 2, y = ev?.clientY || window.innerHeight * 0.4; if (choice === activeCase.correct) { state.combo += 1; state.maxCombo = Math.max(state.maxCombo, state.combo); state.triageSolved += 1; const reward = activeCase.reward * (activeCase.isVip ? 2.0 : 1) * (1 + state.tier * 0.35) * getPrestigeMult() * getComboMult() * (1 + getModifiers().triageBonus) * getRushMult(); state.revolvingFund += reward; state.totalEarned += reward; state.ap += activeCase.isVip ? 3 : 0.8; state.reputation = clamp(state.reputation + activeCase.rep, 0, 100); state.merit += activeCase.isVip ? 5 : 2; spawnFloat(`+${formatMoney(reward)}`, "#34d399", x, y); } else { state.combo = 0; state.satisfaction = clamp(state.satisfaction - 2, 0, 100); spawnFloat("Yanlış!", "#f87171", x, y); } saveState(); renderTopStats(); spawnNewCase(); };
-window.selectChief = function(id) { state.selectedChief = id; saveState(); renderAll(); };
-window.repairDept = function(id) { const lvl = state.departments[id] || 0, cond = state.deptCondition[id] ?? 100, cost = Math.round((100 - cond) * 150 * Math.max(1, lvl)); if (state.revolvingFund < cost) return; state.revolvingFund -= cost; state.deptCondition[id] = 100; saveState(); renderAll(); };
-window.selectCity = function(id) { state.selectedCityId = id; renderMapAndBranches(); };
-window.openBranch = function(id) { const c = GAME_DATA.cities.find(x => x.id === id); if (!c || (state.branchLevels[id] || 0) > 0 || state.revolvingFund < c.openCost) return; state.revolvingFund -= c.openCost; state.branchLevels[id] = 1; state.reputation = clamp(state.reputation + c.repBonus, 0, 100); saveState(); renderAll(); };
-window.upgradeBranch = function(id) { const c = GAME_DATA.cities.find(x => x.id === id), lvl = state.branchLevels[id] || 0, cost = getBranchUpgradeCost(c); if (!c || lvl <= 0 || state.revolvingFund < cost) return; state.revolvingFund -= cost; state.branchLevels[id] = lvl + 1; saveState(); renderAll(); };
-window.doPrestige = function() { const reqCash = 1200000 * (state.prestigeCount + 1), reqMerit = 650 * (state.prestigeCount + 1); if (state.tier < 2 || state.revolvingFund < reqCash || state.merit < reqMerit || !confirm("Holding kurulsun mu?")) return; state = defaultState(state.prestigeCount + 1); saveState(); renderAll(); };
-window.runPR = function(id) { const c = GAME_DATA.prCampaigns.find(x => x.id === id); if (!c || state.revolvingFund < c.cost) return; state.revolvingFund -= c.cost; state.reputation = clamp(state.reputation + c.rep, 0, 100); state.satisfaction = clamp(state.satisfaction + c.sat, 0, 100); state.merit += c.merit; saveState(); renderAll(); };
-window.buyTech = function(id) { const t = GAME_DATA.technologies.find(x => x.id === id); if (!t || state.unlockedTechs.includes(id) || state.revolvingFund < t.cost || state.tier < (t.minTier || 0)) return; state.revolvingFund -= t.cost; state.unlockedTechs.push(id); state.reputation = clamp(state.reputation + (t.rep || 0), 0, 100); saveState(); renderAll(); };
-window.buyStock = function(amount) { const needed = Math.min(amount, 100 - state.stock); if (needed <= 0) return; const cost = Math.round(needed * state.stockPricePerUnit * (hasRes("res_bulk_buy") ? 0.85 : 1)); if (state.revolvingFund < cost) return; state.revolvingFund -= cost; state.stock = clamp(state.stock + needed, 0, 100); saveState(); renderAll(); };
-window.upgradeDept = function(id, count = 1) { const d = GAME_DATA.departments.find(x => x.id === id), bulk = getDeptBulkCost(d, count); if (bulk.actualCount <= 0 || state.revolvingFund < bulk.total) return; state.revolvingFund -= bulk.total; state.departments[id] = (state.departments[id] || 0) + bulk.actualCount; state.deptCondition[id] = 100; saveState(); renderAll(); };
-window.hireStaff = function(id) { const s = GAME_DATA.staffTypes.find(x => x.id === id); if (state.revolvingFund < s.hireCost) return; state.revolvingFund -= s.hireCost; state.staff[id] = (state.staff[id] || 0) + 1; saveState(); renderAll(); };
-window.fireStaff = function(id) { if ((state.staff[id] || 0) <= 0) return; state.staff[id] -= 1; saveState(); renderAll(); };
-window.claimMission = function(id) { const m = GAME_DATA.missions.find(x => x.id === id); if (!m || state.claimedMissions.includes(id) || !m.check(state)) return; state.claimedMissions.push(id); state.revolvingFund += m.rewardRevolving; state.merit += m.rewardMerit; saveState(); renderAll(); };
-window.resolveCrisis = function(idx) { const ef = state.activeCrisis.choices[idx].effect || {}; if (ef.revolving) state.revolvingFund += ef.revolving; if (ef.satisfaction) state.satisfaction = clamp(state.satisfaction + ef.satisfaction, 0, 100); if (ef.morale) state.morale = clamp(state.morale + ef.morale, 0, 100); if (ef.reputation) state.reputation = clamp(state.reputation + ef.reputation, 0, 100); if (ef.merit) state.merit += ef.merit; if (ef.ap) state.ap += ef.ap; state.activeCrisis = null; saveState(); renderAll(); };
-window.upgradeTier = function() { const next = GAME_DATA.tiers[state.tier + 1]; if (!next || state.reputation < next.minReputation || state.merit < next.minMerit) return; state.tier += 1; state.generalBudget = next.baseGeneralBudget; saveState(); renderAll(); };
-window.claimGrant = function(id) { const g = GAME_DATA.grants.find(x => x.id === id), cost = Math.round(g.totalCost * (1 - g.subsidyRatio)); if (state.claimedGrants.includes(id) || state.revolvingFund < cost) return; state.revolvingFund -= cost; state.claimedGrants.push(id); if (g.effects.meritBonus) state.merit += g.effects.meritBonus; saveState(); renderAll(); };
-window.selectPolicy = function(catId, optId) { state.selectedPolicies[catId] = optId; saveState(); renderAll(); };
-
-document.addEventListener("DOMContentLoaded", () => {
-  applyElapsedOffline(Math.floor((Date.now() - (state.lastTick || Date.now())) / 1000));
-  spawnNewCase(); renderAll();
-  setInterval(gameTick, 1000); setInterval(saveState, 10000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { applyElapsedOffline(Math.floor((Date.now() - (state.lastTick || Date.now())) / 1000)); saveState(); renderAll(); } else saveState(); });
-  document.getElementById("btn-close-offline")?.addEventListener("click", () => document.getElementById("offline-modal").classList.add("hidden"));
-  document.getElementById("btn-export-save")?.addEventListener("click", () => navigator.clipboard?.writeText(btoa(unescape(encodeURIComponent(JSON.stringify(state))))).then(() => showToast("💾 Kopyalandı!")));
-  document.getElementById("btn-download-save")?.addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = `hastane-v15.0-gun-${state.day}.json`; a.click(); });
-  document.getElementById("btn-import-save")?.addEventListener("click", () => { const raw = prompt("Yedek:"); if (!raw) return; try { const t = raw.trim(); state = { ...defaultState(), ...(t.startsWith("{") ? JSON.parse(t) : JSON.parse(decodeURIComponent(escape(atob(t))))) }; saveState(); renderAll(); } catch (e) { alert("Geçersiz kayıt!"); } });
-  document.getElementById("btn-coffee-break")?.addEventListener("click", () => { if (state.revolvingFund < 2500) return; state.revolvingFund -= 2500; state.energy = 100; saveState(); renderTopStats(); });
-  document.getElementById("btn-manual-treat")?.addEventListener("click", (e) => { const gain = getManualClickGain(); state.revolvingFund += gain; state.totalEarned += gain; state.totalClicks += 1; if (state.totalClicks % 12 === 0) state.ap += 1; spawnFloat(`+${formatMoney(gain)}`, "#34d399", e.clientX, e.clientY); renderTopStats(); });
-  document.getElementById("btn-sound")?.addEventListener("click", () => { state.soundEnabled = !state.soundEnabled; saveState(); renderTopStats(); });
-  document.getElementById("btn-speed")?.addEventListener("click", (e) => { gameSpeed = gameSpeed === 1 ? 2 : (gameSpeed === 2 ? 3 : 1); e.target.textContent = `${gameSpeed}x`; renderTopStats(); });
-  document.getElementById("btn-toggle-idle")?.addEventListener("click", (e) => { idlePaused = !idlePaused; e.target.textContent = idlePaused ? "▶" : "⏸"; renderTopStats(); });
-  document.getElementById("btn-buy-stock-25")?.addEventListener("click", () => buyStock(25));
-  document.getElementById("btn-buy-stock-max")?.addEventListener("click", () => buyStock(100));
-  document.getElementById("btn-reset")?.addEventListener("click", () => { if (!confirm("Sıfırlansın mı?")) return; localStorage.removeItem(SAVE_KEY); state = defaultState(); spawnNewCase(); renderAll(); });
-  document.getElementById("revolving-slider")?.addEventListener("input", (e) => { state.investRatio = Number(e.target.value); updateRevolvingLabels(); renderTopStats(); saveState(); });
-  document.getElementById("btn-deposit-bank")?.addEventListener("click", () => { const amt = Math.min(25000, state.revolvingFund); if (amt <= 0) return; state.revolvingFund -= amt; state.bankDeposit += amt; addLog(`🏦 Yatırıldı: ${formatMoney(amt)}`); saveState(); renderAll(); });
-  document.getElementById("btn-withdraw-bank")?.addEventListener("click", () => { const amt = Math.min(25000, state.bankDeposit); if (amt <= 0) return; state.bankDeposit -= amt; state.revolvingFund += amt; addLog(`🏦 Çekildi: ${formatMoney(amt)}`); saveState(); renderAll(); });
-  document.getElementById("btn-take-loan")?.addEventListener("click", () => { const amt = Math.min(25000, getCreditRating().maxLoan - state.debt); if (amt <= 0) return; state.debt += amt; state.revolvingFund += amt; saveState(); renderAll(); });
-  document.getElementById("btn-pay-loan")?.addEventListener("click", () => { const amt = Math.min(25000, state.debt, state.revolvingFund); if (amt <= 0) return; state.debt -= amt; state.revolvingFund -= amt; saveState(); renderAll(); });
-  document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active")); document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active")); btn.classList.add("active"); document.getElementById(btn.dataset.tab).classList.add("active"); }));
-  document.querySelectorAll(".sub-tab-btn").forEach(btn => btn.addEventListener("click", () => { const parent = btn.closest(".tab-pane"); parent.querySelectorAll(".sub-tab-btn").forEach(b => b.classList.remove("active")); parent.querySelectorAll(".sub-pane").forEach(p => p.classList.remove("active")); btn.classList.add("active"); parent.querySelector("#" + btn.dataset.sub).classList.add("active"); }));
-});
-
+window.handleTriage = function(choice, ev) { if (!activeCase) return; const x = ev?.clientX || window.innerWidth / 2, y = ev?.clientY || window.innerHeight * 0.4; if (choice === activeCase.correct) { state.combo += 1; state.maxCombo = Math.max(state.maxCombo, state.combo); state.triageSolved += 1; const reward = activeCase.reward * (activeCase.isVip ? 2.2 : 1) * (1 + state.tier * 0.45) * getPrestigeMult() * getComboMult() * (1 + getModifiers().triageBonus) * getRushMult(); state.revolvingFund += reward; state.totalEarned += reward; state.ap += activeCase.isVip ? 3.5 : 1.0; state.reputation = clamp(state.reputation + activeCase.rep, 0, 100); state.merit += activeCase.isVip ? 6 : 2
