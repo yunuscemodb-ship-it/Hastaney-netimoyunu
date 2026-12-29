@@ -1,214 +1,207 @@
-// data.js - Hastane Yönetimi Idle Veri Mimarisi (v13)
+// data.js - Hastane Yönetimi Idle Veri Mimarisi (v14 Balanced)
 
 const GAME_DATA = {
   weekDays: ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
   seasons: [
     { name: "İlkbahar", patMult: 1.0, revMult: 1.0 },
-    { name: "Yaz", patMult: 1.12, revMult: 1.08 },
-    { name: "Sonbahar", patMult: 1.05, revMult: 1.0 },
-    { name: "Kış", patMult: 1.2, revMult: 1.05 }
+    { name: "Yaz", patMult: 1.08, revMult: 1.05 },
+    { name: "Sonbahar", patMult: 1.03, revMult: 1.0 },
+    { name: "Kış", patMult: 1.14, revMult: 1.04 }
   ],
 
   researches: [
-    { id: "res_auto_repair", name: "Otomatik Bakım Protokolü", branch: "Operasyon", desc: "Kondisyonu %60 altına düşen bölümler otomatik onarılır.", apCost: 15, meritCost: 20, durationSec: 45, rep: 3 },
-    { id: "res_auto_coffee", name: "Akıllı Vardiya & Kahve İstasyonu", branch: "Operasyon", desc: "Ekip enerjisi %30'a indiğinde otomatik mola verir.", apCost: 25, meritCost: 35, durationSec: 60, rep: 4 },
-    { id: "res_ai_triage", name: "Akıllı Triyaj Yapay Zekası", branch: "Klinik", desc: "Triyaj süresine +3 sn ekler, ödülleri +%15 artırır.", apCost: 35, meritCost: 45, durationSec: 90, rep: 6 },
-    { id: "res_bulk_buy", name: "Toplu İhale & Lojistik Ağı", branch: "Ekonomi", desc: "Malzeme ve stok alım maliyetleri kalıcı -%15 düşer.", apCost: 40, meritCost: 50, durationSec: 120, rep: 5 },
-    { id: "res_fast_track_pro", name: "Hızlı Tanı Protokolü", branch: "Klinik", desc: "Tüm hasta ve şube gelirlerini kalıcı +%12 artırır.", apCost: 60, meritCost: 80, durationSec: 150, rep: 10 },
-    { id: "res_low_wear", name: "Önleyici Bakım Sensörleri", branch: "Operasyon", desc: "Bölümlerin günlük eskime hızı yarıya iner.", apCost: 75, meritCost: 100, durationSec: 180, rep: 8 }
+    { id: "res_auto_repair", name: "Otomatik Bakım Protokolü", branch: "Operasyon", desc: "Kondisyonu %60 altına düşen bölümler otomatik onarılır.", apCost: 22, meritCost: 30, durationSec: 120, rep: 3 },
+    { id: "res_auto_coffee", name: "Akıllı Vardiya İstasyonu", branch: "Operasyon", desc: "Enerji %30'a inince otomatik mola verir.", apCost: 35, meritCost: 50, durationSec: 180, rep: 4 },
+    { id: "res_ai_triage", name: "Akıllı Triyaj YZ", branch: "Klinik", desc: "Triyaj süresine +3 sn, ödüllere +%12.", apCost: 50, meritCost: 70, durationSec: 240, rep: 6 },
+    { id: "res_bulk_buy", name: "Toplu İhale Ağı", branch: "Ekonomi", desc: "Stok alım maliyetleri -%15.", apCost: 65, meritCost: 90, durationSec: 300, rep: 5 },
+    { id: "res_fast_track_pro", name: "Hızlı Tanı Protokolü", branch: "Klinik", desc: "Tüm gelirler +%10.", apCost: 95, meritCost: 130, durationSec: 360, rep: 8 },
+    { id: "res_low_wear", name: "Önleyici Sensörler", branch: "Operasyon", desc: "Eskime hızı yarıya iner.", apCost: 120, meritCost: 160, durationSec: 420, rep: 8 }
   ],
 
   repeatableResearches: [
-    { id: "rep_ap_lab", name: "Biyomedikal İnkübatör", desc: "Saniyelik pasif AP üretimini +0.15/sn artırır.", baseAp: 20, growth: 1.55, maxLv: 5, apPerSec: 0.15, revBonus: 0, speedBonus: 0 },
-    { id: "rep_clinical_eff", name: "Klinik Verimlilik Protokolü", desc: "Tüm gelirleri seviye başına +%6 artırır.", baseAp: 25, growth: 1.6, maxLv: 5, apPerSec: 0, revBonus: 0.06, speedBonus: 0 },
-    { id: "rep_lab_speed", name: "Hızlandırılmış Protokol", desc: "Ar-Ge hızını seviye başına +%10 artırır.", baseAp: 30, growth: 1.65, maxLv: 5, apPerSec: 0, revBonus: 0, speedBonus: 0.10 }
+    { id: "rep_ap_lab", name: "Biyomedikal İnkübatör", desc: "Pasif AP üretimini +0.06/sn artırır.", baseAp: 28, growth: 1.48, maxLv: 25, apPerSec: 0.06, revBonus: 0, speedBonus: 0 },
+    { id: "rep_clinical_eff", name: "Klinik Verimlilik", desc: "Tüm gelirleri seviye başına +%4 artırır.", baseAp: 35, growth: 1.52, maxLv: 25, apPerSec: 0, revBonus: 0.04, speedBonus: 0 },
+    { id: "rep_lab_speed", name: "Ar-Ge Hızlandırma", desc: "Araştırma hızını seviye başına +%7 artırır.", baseAp: 40, growth: 1.55, maxLv: 25, apPerSec: 0, revBonus: 0, speedBonus: 0.07 }
   ],
 
   leases: [
-    { id: "lease_xray", name: "Mobil Röntgen Filosu", desc: "Günlük kiralama geliri sağlar.", cost: 45000, dailyProfit: 2200 },
-    { id: "lease_dialysis", name: "Diyaliz Ünitesi Kiralama", desc: "Yüksek marjlı ek gelir.", cost: 110000, dailyProfit: 5800 },
-    { id: "lease_ambulance", name: "Bölgesel Ambulans Filosu", desc: "Acil sevk ve filo kazancı.", cost: 240000, dailyProfit: 13500 }
+    { id: "lease_xray", name: "Mobil Röntgen Filosu", desc: "Düşük ama istikrarlı filo geliri.", cost: 85000, dailyProfit: 1100 },
+    { id: "lease_dialysis", name: "Diyaliz Ünitesi", desc: "Orta kademe kiralama geliri.", cost: 210000, dailyProfit: 2900 },
+    { id: "lease_ambulance", name: "Bölgesel Ambulans Filosu", desc: "Yüksek kademe sevk filosu.", cost: 480000, dailyProfit: 6800 }
   ],
 
   adminPerks: [
-    { id: "perk_night_shift", name: "Gece Nöbeti Teşviki", desc: "Enerji tüketimini %20 azaltır.", meritCost: 60, energyMult: 0.8, revMult: 1.0 },
-    { id: "perk_fast_permit", name: "Hızlı Ruhsatlandırma", desc: "Tüm gelirleri +%8 artırır.", meritCost: 120, energyMult: 1.0, revMult: 1.08 },
-    { id: "perk_regional_sevk", name: "Bölgesel Sevk Yetkisi", desc: "Tüm gelirleri +%12 ve AP üretimini +0.1/sn artırır.", meritCost: 220, energyMult: 1.0, revMult: 1.12, apPerSec: 0.1 }
+    { id: "perk_night_shift", name: "Gece Nöbeti Teşviki", desc: "Enerji tüketimini %20 azaltır.", meritCost: 90, energyMult: 0.8, revMult: 1.0 },
+    { id: "perk_fast_permit", name: "Hızlı Ruhsatlandırma", desc: "Tüm gelirleri +%6 artırır.", meritCost: 180, energyMult: 1.0, revMult: 1.06 },
+    { id: "perk_regional_sevk", name: "Bölgesel Sevk Yetkisi", desc: "Gelir +%9, pasif AP +0.05/sn.", meritCost: 320, energyMult: 1.0, revMult: 1.09, apPerSec: 0.05 }
   ],
 
   chiefs: [
-    { id: "emergency_chief", name: "Acil Servis Şefi", desc: "Triyaj süresine +4 saniye ekler, hata riskini azaltır.", bonusText: "+4 sn Triyaj" },
-    { id: "finance_chief", name: "Mali Müşavir / İdareci", desc: "Günlük sabit ve bakım giderlerini %12 düşürür.", bonusText: "-%12 Gider" },
-    { id: "deputy_chief", name: "Başhekim Yardımcısı", desc: "Tüm hasta ve şube gelirlerini %10 artırır.", bonusText: "+%10 Gelir" }
+    { id: "emergency_chief", name: "Acil Servis Şefi", desc: "Triyaj süresine +4 sn ekler.", bonusText: "+4 sn Triyaj" },
+    { id: "finance_chief", name: "Mali Müşavir", desc: "Sabit ve bakım giderlerini %12 düşürür.", bonusText: "-%12 Gider" },
+    { id: "deputy_chief", name: "Başhekim Yardımcısı", desc: "Tüm gelirleri %8 artırır.", bonusText: "+%8 Gelir" }
   ],
 
   achievements: [
-    { id: "a_triage10", name: "Hızlı Triyajcı", desc: "10 doğru triyaj vakası çöz. (+%8 Triyaj Geliri)", check: (s) => (s.triageSolved || 0) >= 10, bonusType: "triage", bonusVal: 0.08 },
-    { id: "a_triage50", name: "Acil Servis Efsanesi", desc: "50 doğru triyaj vakası çöz. (+%15 Triyaj Geliri)", check: (s) => (s.triageSolved || 0) >= 50, bonusType: "triage", bonusVal: 0.15 },
-    { id: "a_res2", name: "Bilimsel Öncü", desc: "2 Ar-Ge araştırmasını tamamla. (+%10 Gelir)", check: (s) => (s.completedResearches || []).length >= 2, bonusType: "rev", bonusVal: 0.10 },
-    { id: "a_debtfree5", name: "Mali Disiplin", desc: "5 gün üst üste borçsuz işlet. (+%5 Gelir)", check: (s) => (s.debtFreeDays || 0) >= 5, bonusType: "rev", bonusVal: 0.05 },
-    { id: "a_branch2", name: "Bölgesel Zincir", desc: "En az 2 şehirde şube sahibi ol. (+%8 Gelir)", check: (s) => Object.keys(s.branchLevels || { izmir: 1 }).length >= 2, bonusType: "rev", bonusVal: 0.08 },
-    { id: "a_prestige1", name: "Sağlık İmparatorluğu", desc: "İlk Sağlık Holdingi'ni kur. (+%10 Gelir)", check: (s) => (s.prestigeCount || 0) >= 1, bonusType: "rev", bonusVal: 0.10 }
+    { id: "a_triage10", name: "Hızlı Triyajcı", desc: "10 doğru triyaj. (+%6 Triyaj)", check: (s) => (s.triageSolved || 0) >= 10, bonusType: "triage", bonusVal: 0.06 },
+    { id: "a_triage50", name: "Acil Servis Efsanesi", desc: "50 doğru triyaj. (+%12 Triyaj)", check: (s) => (s.triageSolved || 0) >= 50, bonusType: "triage", bonusVal: 0.12 },
+    { id: "a_res2", name: "Bilimsel Öncü", desc: "2 Ar-Ge bitir. (+%7 Gelir)", check: (s) => (s.completedResearches || []).length >= 2, bonusType: "rev", bonusVal: 0.07 },
+    { id: "a_debtfree5", name: "Mali Disiplin", desc: "5 gün borçsuz. (+%4 Gelir)", check: (s) => (s.debtFreeDays || 0) >= 5, bonusType: "rev", bonusVal: 0.04 },
+    { id: "a_branch2", name: "Bölgesel Zincir", desc: "2 şehirde şube aç. (+%6 Gelir)", check: (s) => Object.keys(s.branchLevels || { izmir: 1 }).length >= 2, bonusType: "rev", bonusVal: 0.06 },
+    { id: "a_prestige1", name: "Sağlık İmparatorluğu", desc: "İlk Holding'i kur. (+%10 Gelir)", check: (s) => (s.prestigeCount || 0) >= 1, bonusType: "rev", bonusVal: 0.10 }
   ],
 
   specializations: {
     polyclinic: [
-      { id: "fast_track", name: "Hızlı Randevu", desc: "Kapasite +%20", capMult: 1.2, revMult: 1.0 },
-      { id: "vip_poly", name: "VIP Muayene", desc: "Gelir +%25", capMult: 1.0, revMult: 1.25 }
+      { id: "fast_track", name: "Hızlı Randevu", desc: "Kapasite +%16", capMult: 1.16, revMult: 1.0 },
+      { id: "vip_poly", name: "VIP Muayene", desc: "Gelir +%18", capMult: 1.0, revMult: 1.18 }
     ],
     emergency: [
-      { id: "trauma_center", name: "Travma Merkezi", desc: "Gelir +%28", capMult: 1.0, revMult: 1.28 },
-      { id: "rapid_triage", name: "Hızlı Triyaj", desc: "Kapasite +%22", capMult: 1.22, revMult: 1.0 }
+      { id: "trauma_center", name: "Travma Merkezi", desc: "Gelir +%20", capMult: 1.0, revMult: 1.20 },
+      { id: "rapid_triage", name: "Hızlı Triyaj", desc: "Kapasite +%18", capMult: 1.18, revMult: 1.0 }
     ],
     lab: [
-      { id: "molecular_lab", name: "Moleküler Tanı", desc: "Gelir +%30", capMult: 1.0, revMult: 1.3 },
-      { id: "auto_analyzer", name: "Otomatik Analiz", desc: "Kapasite +%25", capMult: 1.25, revMult: 1.0 }
+      { id: "molecular_lab", name: "Moleküler Tanı", desc: "Gelir +%22", capMult: 1.0, revMult: 1.22 },
+      { id: "auto_analyzer", name: "Otomatik Analiz", desc: "Kapasite +%18", capMult: 1.18, revMult: 1.0 }
     ],
     inpatient: [
-      { id: "comfort_suite", name: "Konfor Süitleri", desc: "Gelir +%25", capMult: 1.0, revMult: 1.25 },
-      { id: "high_bed", name: "Yüksek Yataklı", desc: "Kapasite +%25", capMult: 1.25, revMult: 1.0 }
+      { id: "comfort_suite", name: "Konfor Süitleri", desc: "Gelir +%18", capMult: 1.0, revMult: 1.18 },
+      { id: "high_bed", name: "Yüksek Yataklı", desc: "Kapasite +%18", capMult: 1.18, revMult: 1.0 }
     ],
     surgery: [
-      { id: "micro_surgery", name: "Mikrocerrahi", desc: "Gelir +%30", capMult: 1.0, revMult: 1.3 },
-      { id: "day_surgery", name: "Günübirlik Cerrahi", desc: "Kapasite +%22", capMult: 1.22, revMult: 1.0 }
+      { id: "micro_surgery", name: "Mikrocerrahi", desc: "Gelir +%22", capMult: 1.0, revMult: 1.22 },
+      { id: "day_surgery", name: "Günübirlik Cerrahi", desc: "Kapasite +%16", capMult: 1.16, revMult: 1.0 }
     ]
   },
 
   triageCases: [
-    { title: "Göğüs Ağrısı & Nefes Darlığı", desc: "62 yaş erkek, terleme ve sol kola vuran ağrı.", correct: "red", reward: 480, rep: 1.5 },
-    { title: "Trafik Kazası Yaralısı", desc: "Bilinç bulanıklığı ve aktif kanama mevcut.", correct: "red", reward: 600, rep: 2 },
-    { title: "Alerjik Şok (Anafilaksi)", desc: "Arı sokması sonrası nefes darlığı.", correct: "red", reward: 550, rep: 1.5 },
-    { title: "Yüksek Ateş & Boğaz Ağrısı", desc: "38.9°C ateş, genel durum stabil.", correct: "yellow", reward: 290, rep: 0.8 },
-    { title: "Şiddetli Karın Ağrısı", desc: "Sağ alt kadranda hassasiyet, tahlil gerek.", correct: "yellow", reward: 340, rep: 0.8 },
-    { title: "Ayak Bileği Burkulması", desc: "Şişlik var ama basabiliyor, röntgen istendi.", correct: "yellow", reward: 260, rep: 0.6 },
-    { title: "Rutin İlaç Yazdırma", desc: "Tansiyon ilacı yenileme talebi.", correct: "green", reward: 160, rep: 0.5 },
-    { title: "Hafif Soğuk Algınlığı", desc: "Burun akıntısı ve hafif öksürük.", correct: "green", reward: 140, rep: 0.5 },
-    { title: "Sağlık Raporu Başvurusu", desc: "Spor salonu için genel muayene.", correct: "green", reward: 180, rep: 0.5 }
+    { title: "Göğüs Ağrısı & Nefes Darlığı", desc: "62 yaş erkek, terleme ve sol kola vuran ağrı.", correct: "red", reward: 220, rep: 1.2 },
+    { title: "Trafik Kazası Yaralısı", desc: "Bilinç bulanıklığı ve aktif kanama mevcut.", correct: "red", reward: 260, rep: 1.5 },
+    { title: "Alerjik Şok (Anafilaksi)", desc: "Arı sokması sonrası nefes darlığı.", correct: "red", reward: 240, rep: 1.2 },
+    { title: "Yüksek Ateş & Boğaz Ağrısı", desc: "38.9°C ateş, genel durum stabil.", correct: "yellow", reward: 135, rep: 0.7 },
+    { title: "Şiddetli Karın Ağrısı", desc: "Sağ alt kadranda hassasiyet, tahlil gerek.", correct: "yellow", reward: 155, rep: 0.7 },
+    { title: "Ayak Bileği Burkulması", desc: "Şişlik var ama basabiliyor, röntgen istendi.", correct: "yellow", reward: 120, rep: 0.5 },
+    { title: "Rutin İlaç Yazdırma", desc: "Tansiyon ilacı yenileme talebi.", correct: "green", reward: 75, rep: 0.4 },
+    { title: "Hafif Soğuk Algınlığı", desc: "Burun akıntısı ve hafif öksürük.", correct: "green", reward: 65, rep: 0.4 },
+    { title: "Sağlık Raporu Başvurusu", desc: "Spor salonu için genel muayene.", correct: "green", reward: 85, rep: 0.4 }
   ],
 
   rivals: [
-    { id: "r1", name: "Merkez Şehir Hastanesi", baseScore: 76 },
-    { id: "r2", name: "Özel Şifa Tıp Merkezi", baseScore: 62 },
-    { id: "r3", name: "Kuzey Eğitim Araştırma", baseScore: 50 }
+    { id: "r1", name: "Merkez Şehir Hastanesi", baseScore: 78 },
+    { id: "r2", name: "Özel Şifa Tıp Merkezi", baseScore: 64 },
+    { id: "r3", name: "Kuzey Eğitim Araştırma", baseScore: 52 }
   ],
 
   cities: [
-    { id: "izmir", name: "İzmir (Merkez)", region: "Ege", x: 112, y: 185, openCost: 0, dailyNet: 800, upgradeBase: 28000, meritPerDay: 1, repBonus: 0, perk: "Ana merkez kampüsün." },
-    { id: "ankara", name: "Ankara", region: "İç Anadolu", x: 315, y: 128, openCost: 75000, dailyNet: 2600, upgradeBase: 42000, meritPerDay: 2, repBonus: 4, perk: "Bakanlık yakınlığı: +2 Liyakat/gün." },
-    { id: "bursa", name: "Bursa", region: "Marmara", x: 190, y: 128, openCost: 95000, dailyNet: 3800, upgradeBase: 52000, meritPerDay: 2, repBonus: 3, perk: "Sanayi bölgesi: Düzenli gelir." },
-    { id: "konya", name: "Konya", region: "İç Anadolu", x: 335, y: 208, openCost: 115000, dailyNet: 4500, upgradeBase: 60000, meritPerDay: 2, repBonus: 3, perk: "Geniş hasta havuzu." },
-    { id: "antalya", name: "Antalya", region: "Akdeniz", x: 255, y: 245, openCost: 140000, dailyNet: 6000, upgradeBase: 72000, meritPerDay: 2, repBonus: 6, perk: "Sağlık turizmi merkezi." },
-    { id: "adana", name: "Adana", region: "Akdeniz", x: 445, y: 235, openCost: 165000, dailyNet: 6400, upgradeBase: 82000, meritPerDay: 2, repBonus: 4, perk: "Yüksek bölgesel talep." },
-    { id: "trabzon", name: "Trabzon", region: "Karadeniz", x: 585, y: 92, openCost: 195000, dailyNet: 7800, upgradeBase: 95000, meritPerDay: 3, repBonus: 5, perk: "Doğu Karadeniz referans merkezi." },
-    { id: "istanbul", name: "İstanbul", region: "Marmara", x: 175, y: 88, openCost: 300000, dailyNet: 14000, upgradeBase: 140000, meritPerDay: 4, repBonus: 10, perk: "En yüksek döner sermaye potansiyeli." },
-    { id: "germany", name: "Berlin", region: "Avrupa", x: 52, y: 45, openCost: 550000, dailyNet: 26000, upgradeBase: 240000, meritPerDay: 6, repBonus: 18, perk: "Uluslararası sağlık zinciri zirvesi!" }
+    { id: "izmir", name: "İzmir (Merkez)", region: "Ege", x: 112, y: 185, openCost: 0, dailyNet: 320, upgradeBase: 48000, meritPerDay: 1, repBonus: 0, perk: "Ana merkez kampüsün." },
+    { id: "ankara", name: "Ankara", region: "İç Anadolu", x: 315, y: 128, openCost: 140000, dailyNet: 1100, upgradeBase: 78000, meritPerDay: 2, repBonus: 4, perk: "Bakanlık yakınlığı: +2 Liyakat/gün." },
+    { id: "bursa", name: "Bursa", region: "Marmara", x: 190, y: 128, openCost: 185000, dailyNet: 1650, upgradeBase: 98000, meritPerDay: 2, repBonus: 3, perk: "Sanayi bölgesi." },
+    { id: "konya", name: "Konya", region: "İç Anadolu", x: 335, y: 208, openCost: 230000, dailyNet: 2050, upgradeBase: 118000, meritPerDay: 2, repBonus: 3, perk: "Geniş hasta havuzu." },
+    { id: "antalya", name: "Antalya", region: "Akdeniz", x: 255, y: 245, openCost: 290000, dailyNet: 2700, upgradeBase: 142000, meritPerDay: 2, repBonus: 6, perk: "Sağlık turizmi." },
+    { id: "adana", name: "Adana", region: "Akdeniz", x: 445, y: 235, openCost: 350000, dailyNet: 3100, upgradeBase: 168000, meritPerDay: 2, repBonus: 4, perk: "Yüksek talep." },
+    { id: "trabzon", name: "Trabzon", region: "Karadeniz", x: 585, y: 92, openCost: 430000, dailyNet: 3800, upgradeBase: 195000, meritPerDay: 3, repBonus: 5, perk: "Bölgesel merkez." },
+    { id: "istanbul", name: "İstanbul", region: "Marmara", x: 175, y: 88, openCost: 680000, dailyNet: 6500, upgradeBase: 280000, meritPerDay: 4, repBonus: 10, perk: "En yüksek hacim." },
+    { id: "germany", name: "Berlin", region: "Avrupa", x: 52, y: 45, openCost: 1250000, dailyNet: 12500, upgradeBase: 480000, meritPerDay: 6, repBonus: 18, perk: "Avrupa zirvesi." }
   ],
 
   tiers: [
-    { id: 0, name: "Semt Kliniği / ASM", minReputation: 0, minMerit: 0, dailyPatientsBase: 25, baseGeneralBudget: 90000, baseRevenuePerPatient: 120, dailyFixedCost: 2200, unlocks: "Temel Poliklinik ve Triyaj" },
-    { id: 1, name: "İlçe Devlet Hastanesi", minReputation: 55, minMerit: 100, dailyPatientsBase: 65, baseGeneralBudget: 240000, baseRevenuePerPatient: 190, dailyFixedCost: 5000, unlocks: "Türkiye Haritası, Hibeler ve Teknoloji" },
-    { id: 2, name: "Bölge Eğitim ve Araştırma", minReputation: 72, minMerit: 300, dailyPatientsBase: 130, baseGeneralBudget: 520000, baseRevenuePerPatient: 310, dailyFixedCost: 10500, unlocks: "Gelişmiş Politikalar & Yüksek Hibe" },
-    { id: 3, name: "Şehir / Referans Hastanesi", minReputation: 86, minMerit: 650, dailyPatientsBase: 240, baseGeneralBudget: 1100000, baseRevenuePerPatient: 460, dailyFixedCost: 21000, unlocks: "Holding & Avrupa Zirvesi" }
+    { id: 0, name: "Semt Kliniği / ASM", minReputation: 0, minMerit: 0, dailyPatientsBase: 18, baseGeneralBudget: 90000, baseRevenuePerPatient: 48, dailyFixedCost: 1800, unlocks: "Temel Poliklinik ve Triyaj" },
+    { id: 1, name: "İlçe Devlet Hastanesi", minReputation: 58, minMerit: 160, dailyPatientsBase: 45, baseGeneralBudget: 240000, baseRevenuePerPatient: 78, dailyFixedCost: 4200, unlocks: "Türkiye Haritası ve Hibeler" },
+    { id: 2, name: "Bölge Eğitim ve Araştırma", minReputation: 74, minMerit: 450, dailyPatientsBase: 90, baseGeneralBudget: 520000, baseRevenuePerPatient: 128, dailyFixedCost: 9200, unlocks: "Holding & Yüksek Hibeler" },
+    { id: 3, name: "Şehir / Referans Hastanesi", minReputation: 88, minMerit: 950, dailyPatientsBase: 165, baseGeneralBudget: 1100000, baseRevenuePerPatient: 195, dailyFixedCost: 19000, unlocks: "Avrupa Zirvesi" }
   ],
 
   departments: [
-    { id: "polyclinic", name: "Poliklinik Odaları", desc: "Günlük hasta kapasitesini artırır.", baseCost: 18000, costGrowth: 1.62, maxLevel: 25, capacityPerLevel: 12, revPerLevel: 0, dailyCostPerLevel: 260 },
-    { id: "emergency", name: "Acil Servis", desc: "Acil kapasite ve itibar kazandırır.", baseCost: 28000, costGrowth: 1.65, maxLevel: 25, capacityPerLevel: 10, revPerLevel: 18, dailyCostPerLevel: 400 },
-    { id: "lab", name: "Laboratuvar & Radyoloji", desc: "Hasta başına birim geliri artırır.", baseCost: 36000, costGrowth: 1.68, maxLevel: 25, capacityPerLevel: 5, revPerLevel: 38, dailyCostPerLevel: 480 },
-    { id: "inpatient", name: "Yataklı Servis & Konfor", desc: "Memnuniyet ve kapasite artırır.", baseCost: 32000, costGrowth: 1.65, maxLevel: 25, capacityPerLevel: 10, revPerLevel: 16, dailyCostPerLevel: 360 },
-    { id: "surgery", name: "Ameliyathane Bloğu", desc: "Yüksek gelir ve prestij sağlar.", baseCost: 65000, costGrowth: 1.72, maxLevel: 25, capacityPerLevel: 4, revPerLevel: 75, dailyCostPerLevel: 850 },
-    { id: "icu", name: "Yoğun Bakım Ünitesi (YBÜ)", desc: "Kritik vaka geliri ve itibar.", baseCost: 78000, costGrowth: 1.72, maxLevel: 20, capacityPerLevel: 3, revPerLevel: 90, dailyCostPerLevel: 980 },
-    { id: "physio", name: "Fizik Tedavi & Rehabilitasyon", desc: "Düzenli hasta akışı ve ek gelir.", baseCost: 42000, costGrowth: 1.65, maxLevel: 20, capacityPerLevel: 7, revPerLevel: 32, dailyCostPerLevel: 340 },
-    { id: "checkup", name: "Check-Up & Sağlık Turizmi", desc: "VIP hasta geliri sağlar.", baseCost: 95000, costGrowth: 1.78, maxLevel: 20, capacityPerLevel: 5, revPerLevel: 115, dailyCostPerLevel: 750 }
+    { id: "polyclinic", name: "Poliklinik Odaları", desc: "Kapasite ve temel akış.", baseCost: 24000, costGrowth: 1.72, maxLevel: 30, capacityPerLevel: 8, revPerLevel: 0, dailyCostPerLevel: 320, staffKey: "doctor", staffPerDeptLv: 0.45 },
+    { id: "emergency", name: "Acil Servis", desc: "Acil kapasite ve gelir.", baseCost: 38000, costGrowth: 1.75, maxLevel: 30, capacityPerLevel: 7, revPerLevel: 9, dailyCostPerLevel: 480, staffKey: "doctor", staffPerDeptLv: 0.5 },
+    { id: "lab", name: "Laboratuvar & Radyoloji", desc: "Birim gelir artışı.", baseCost: 50000, costGrowth: 1.78, maxLevel: 30, capacityPerLevel: 4, revPerLevel: 18, dailyCostPerLevel: 580, staffKey: "nurse", staffPerDeptLv: 0.7 },
+    { id: "inpatient", name: "Yataklı Servis", desc: "Yatak kapasitesi.", baseCost: 44000, costGrowth: 1.75, maxLevel: 30, capacityPerLevel: 8, revPerLevel: 8, dailyCostPerLevel: 440, staffKey: "nurse", staffPerDeptLv: 0.8 },
+    { id: "surgery", name: "Ameliyathane Bloğu", desc: "Yüksek gelir.", baseCost: 92000, costGrowth: 1.82, maxLevel: 25, capacityPerLevel: 3, revPerLevel: 36, dailyCostPerLevel: 980, staffKey: "doctor", staffPerDeptLv: 0.65 },
+    { id: "icu", name: "Yoğun Bakım (YBÜ)", desc: "Kritik vaka geliri.", baseCost: 115000, costGrowth: 1.82, maxLevel: 25, capacityPerLevel: 2, revPerLevel: 44, dailyCostPerLevel: 1150, staffKey: "nurse", staffPerDeptLv: 0.9 },
+    { id: "physio", name: "Fizik Tedavi", desc: "Düzenli rehabilitasyon.", baseCost: 60000, costGrowth: 1.74, maxLevel: 25, capacityPerLevel: 5, revPerLevel: 16, dailyCostPerLevel: 420, staffKey: "support", staffPerDeptLv: 1.0 },
+    { id: "checkup", name: "Check-Up & Turizm", desc: "VIP gelir.", baseCost: 140000, costGrowth: 1.86, maxLevel: 20, capacityPerLevel: 4, revPerLevel: 58, dailyCostPerLevel: 920, staffKey: "support", staffPerDeptLv: 1.1 }
   ],
 
   prCampaigns: [
-    { id: "pr_social", name: "Sosyal Medya Bilinci", cost: 14000, rep: 3, sat: 2, merit: 12, desc: "Uygun maliyetli itibar artışı." },
-    { id: "pr_free_check", name: "Ücretsiz Sağlık Taraması", cost: 32000, rep: 6, sat: 5, merit: 28, desc: "Toplumda güçlü güven." },
-    { id: "pr_tv", name: "Ulusal TV Röportajı", cost: 65000, rep: 12, sat: 4, merit: 50, desc: "Bölge genelinde prestij sıçraması." }
+    { id: "pr_social", name: "Sosyal Medya Bilinci", cost: 22000, rep: 3, sat: 2, merit: 14, desc: "İtibar artışı." },
+    { id: "pr_free_check", name: "Sağlık Taraması", cost: 52000, rep: 6, sat: 4, merit: 32, desc: "Toplum güveni." },
+    { id: "pr_tv", name: "Ulusal TV Röportajı", cost: 110000, rep: 11, sat: 4, merit: 60, desc: "Prestij sıçraması." }
   ],
 
   technologies: [
-    { id: "tech_sms", name: "Otomatik Randevu & SMS", cost: 38000, minTier: 0, revMult: 1.07, costMult: 0.96, rep: 3, desc: "Gelir +%7, gider -%4." },
-    { id: "tech_steril", name: "Otomatik Sterilizasyon", cost: 65000, minTier: 1, revMult: 1.06, costMult: 0.92, rep: 5, desc: "Gider -%8, itibar +5." },
-    { id: "tech_ai_rad", name: "Yapay Zeka Görüntüleme", cost: 120000, minTier: 1, revMult: 1.15, costMult: 1.0, rep: 8, desc: "Tanı gelirleri +%15." },
-    { id: "tech_jci", name: "JCI Uluslararası Akreditasyon", cost: 220000, minTier: 2, revMult: 1.2, costMult: 0.95, rep: 15, desc: "Gelir +%20, İtibar +15." },
-    { id: "tech_heli", name: "Acil Helikopter Pisti", cost: 380000, minTier: 2, revMult: 1.25, costMult: 1.0, rep: 20, desc: "Gelir +%25, İtibar +20." }
+    { id: "tech_sms", name: "Randevu & SMS", cost: 58000, minTier: 0, revMult: 1.05, costMult: 0.97, rep: 3, desc: "Gelir +%5, gider -%3." },
+    { id: "tech_steril", name: "Sterilizasyon", cost: 105000, minTier: 1, revMult: 1.05, costMult: 0.94, rep: 5, desc: "Gider -%6, itibar +5." },
+    { id: "tech_ai_rad", name: "AI Görüntüleme", cost: 195000, minTier: 1, revMult: 1.11, costMult: 1.0, rep: 8, desc: "Gelir +%11." },
+    { id: "tech_jci", name: "JCI Akreditasyon", cost: 360000, minTier: 2, revMult: 1.15, costMult: 0.96, rep: 14, desc: "Gelir +%15." },
+    { id: "tech_heli", name: "Helikopter Pisti", cost: 640000, minTier: 2, revMult: 1.18, costMult: 1.0, rep: 18, desc: "Gelir +%18." }
   ],
 
   staffTypes: [
-    { id: "doctor", name: "Uzman Doktor", desc: "+12 Kapasite, +15 ₺/hasta, +%5 Ar-Ge Hızı.", hireCost: 16000, dailySalary: 650, capacityBonus: 12, revBonus: 15, moraleEffect: 0 },
-    { id: "nurse", name: "Hemşire", desc: "+7 Kapasite, morali korur.", hireCost: 8000, dailySalary: 320, capacityBonus: 7, revBonus: 0, moraleEffect: 0.4 },
-    { id: "support", name: "Destek & Temizlik", desc: "Hijyen ve iş akışı desteği.", hireCost: 4500, dailySalary: 170, capacityBonus: 3, revBonus: 0, moraleEffect: 0.3 },
-    { id: "buyer", name: "Satın Alma Uzmanı (Lojistik)", desc: "Stok %40 altına düşünce indirimli otomatik malzeme alır.", hireCost: 12000, dailySalary: 280, capacityBonus: 0, revBonus: 0, moraleEffect: 0.1 }
+    { id: "doctor", name: "Uzman Doktor", desc: "Bölüm darboğazını açar, +%5 Ar-Ge hızı.", hireCost: 22000, dailySalary: 950, capacityBonus: 6, revBonus: 7, moraleEffect: 0 },
+    { id: "nurse", name: "Hemşire", desc: "Yatak/lab verimini açar, morali korur.", hireCost: 12000, dailySalary: 480, capacityBonus: 4, revBonus: 0, moraleEffect: 0.4 },
+    { id: "support", name: "Destek Personeli", desc: "Fizik/VIP verimini açar.", hireCost: 7500, dailySalary: 280, capacityBonus: 2, revBonus: 0, moraleEffect: 0.3 },
+    { id: "buyer", name: "Satın Alma Uzmanı", desc: "Stok %40 altındayken otomatik alır.", hireCost: 18000, dailySalary: 420, capacityBonus: 0, revBonus: 0, moraleEffect: 0.1 }
   ],
 
   missions: [
-    { id: "m_poly2", title: "Poliklinik Genişlemesi", desc: "Poliklinik Odalarını Seviye 2 yap.", check: (s) => (s.departments.polyclinic || 1) >= 2, rewardRevolving: 15000, rewardMerit: 25 },
-    { id: "m_staff2", title: "Kadro Güçlendirme", desc: "En az 2 Uzman Doktor istihdam et.", check: (s) => (s.staff.doctor || 1) >= 2, rewardRevolving: 18000, rewardMerit: 30 },
-    { id: "m_res1", title: "İlk Bilimsel Çalışma", desc: "Yönetim → Ar-Ge sekmesinden 1 araştırma tamamla.", check: (s) => (s.completedResearches || []).length >= 1, rewardRevolving: 25000, rewardMerit: 35 },
-    { id: "m_tier1", title: "İlçe Hastanesi Statüsü", desc: "İlçe Devlet Hastanesi sınıfına yüksel (Harita açılır).", check: (s) => s.tier >= 1, rewardRevolving: 45000, rewardMerit: 75 },
-    { id: "m_branch2", title: "İlk Şubeleşme", desc: "Haritadan 1 yeni şehirde şube aç.", check: (s) => Object.keys(s.branchLevels || { izmir: 1 }).length >= 2, rewardRevolving: 60000, rewardMerit: 90 }
+    { id: "m_poly3", title: "Poliklinik Temeli", desc: "Poliklinik Odalarını Seviye 3 yap.", check: (s) => (s.departments.polyclinic || 1) >= 3, rewardRevolving: 18000, rewardMerit: 30 },
+    { id: "m_staff3", title: "Kadro Dengesi", desc: "En az 3 Uzman Doktor istihdam et.", check: (s) => (s.staff.doctor || 1) >= 3, rewardRevolving: 24000, rewardMerit: 45 },
+    { id: "m_res1", title: "İlk Bilimsel Çalışma", desc: "1 Ar-Ge araştırması tamamla.", check: (s) => (s.completedResearches || []).length >= 1, rewardRevolving: 35000, rewardMerit: 55 },
+    { id: "m_tier1", title: "İlçe Hastanesi", desc: "Tier 1 sınıfına yüksel.", check: (s) => s.tier >= 1, rewardRevolving: 65000, rewardMerit: 110 },
+    { id: "m_branch2", title: "İlk Şubeleşme", desc: "2. şehri aç.", check: (s) => Object.keys(s.branchLevels || { izmir: 1 }).length >= 2, rewardRevolving: 95000, rewardMerit: 140 }
   ],
 
   creditRatings: [
     { grade: "C", label: "Yüksek Riskli", minScore: 0, maxLoan: 50000, interestRate: 0.28 },
     { grade: "B", label: "Orta Seviye", minScore: 40, maxLoan: 150000, interestRate: 0.20 },
     { grade: "A", label: "Güvenilir", minScore: 70, maxLoan: 400000, interestRate: 0.14 },
-    { grade: "AAA", label: "Üstün Finansal Güç", minScore: 90, maxLoan: 1000000, interestRate: 0.09 }
+    { grade: "AAA", label: "Üstün Güç", minScore: 90, maxLoan: 1000000, interestRate: 0.09 }
   ],
 
   grants: [
-    { id: "ai_triage", title: "Yerli Yapay Zeka Triyaj", source: "Sağlık Bakanlığı", minTier: 1, requiredMerit: 80, requiredReputation: 50, totalCost: 140000, subsidyRatio: 0.60, effects: { revenueMultiplier: 1.08, satisfaction: 6 }, description: "Bekleme sürelerini kısaltır." },
-    { id: "green_hospital", title: "Sıfır Atık & Güneş Enerjisi", source: "Çevre Fonu", minTier: 1, requiredMerit: 60, requiredReputation: 45, totalCost: 110000, subsidyRatio: 0.50, effects: { costMultiplier: 0.88, reputation: 5 }, description: "Enerji maliyetlerini düşürür." },
-    { id: "cancer_center", title: "Bölgesel Kanser Tanı Merkezi", source: "Sağlık Bakanlığı", minTier: 2, requiredMerit: 260, requiredReputation: 68, totalCost: 420000, subsidyRatio: 0.65, effects: { revenueMultiplier: 1.18, reputation: 10, meritBonus: 60 }, description: "Yüksek gelirli onkoloji." },
-    { id: "robotic_surgery", title: "Robotik Cerrahi Bloğu", source: "CB Özel Ödeneği", minTier: 3, requiredMerit: 600, requiredReputation: 82, totalCost: 950000, subsidyRatio: 0.70, effects: { revenueMultiplier: 1.30, reputation: 15, satisfaction: 10, meritBonus: 140 }, description: "Gelirleri zirveye taşır." }
+    { id: "ai_triage", title: "Yerli AI Triyaj", source: "Sağlık Bakanlığı", minTier: 1, requiredMerit: 140, requiredReputation: 55, totalCost: 220000, subsidyRatio: 0.55, effects: { revenueMultiplier: 1.07, satisfaction: 5 }, description: "Beklemeyi azaltır." },
+    { id: "green_hospital", title: "Güneş Enerjisi", source: "Çevre Fonu", minTier: 1, requiredMerit: 110, requiredReputation: 50, totalCost: 180000, subsidyRatio: 0.50, effects: { costMultiplier: 0.90, reputation: 4 }, description: "Gideri düşürür." },
+    { id: "cancer_center", title: "Kanser Tanı Merkezi", source: "Sağlık Bakanlığı", minTier: 2, requiredMerit: 420, requiredReputation: 72, totalCost: 680000, subsidyRatio: 0.60, effects: { revenueMultiplier: 1.14, reputation: 8, meritBonus: 70 }, description: "Onkoloji geliri." },
+    { id: "robotic_surgery", title: "Robotik Cerrahi", source: "CB Hibesi", minTier: 3, requiredMerit: 900, requiredReputation: 84, totalCost: 1500000, subsidyRatio: 0.65, effects: { revenueMultiplier: 1.22, reputation: 12, satisfaction: 8, meritBonus: 150 }, description: "Zirve geliri." }
   ],
 
   policies: [
     {
       category: "Yönetim Modeli", id: "management_model",
       options: [
-        { id: "autonomous", name: "Özerk İşletme / KÖİ", summary: "Kâr +%12, günlük liyakat +2; gider +%10.", modifiers: { revenueMultiplier: 1.12, costMultiplier: 1.10, meritPerDay: 2 } },
-        { id: "centralized", name: "Merkezi Kontrol", summary: "Gider -%8, moral +5.", modifiers: { revenueMultiplier: 0.96, costMultiplier: 0.92, moraleBonus: 5 } }
+        { id: "autonomous", name: "Özerk İşletme", summary: "Gelir +%8, liyakat +2; gider +%8.", modifiers: { revenueMultiplier: 1.08, costMultiplier: 1.08, meritPerDay: 2 } },
+        { id: "centralized", name: "Merkezi Kontrol", summary: "Gider -%7, moral +4.", modifiers: { revenueMultiplier: 0.97, costMultiplier: 0.93, moraleBonus: 4 } }
       ]
     },
     {
-      category: "Hizmet Fiyatlandırma", id: "pricing_model",
+      category: "Fiyatlandırma", id: "pricing_model",
       options: [
-        { id: "medical_tourism", name: "Sağlık Turizmi & VIP", summary: "Birim gelir +%22; memnuniyet -5.", modifiers: { revenueMultiplier: 1.22, satisfactionDelta: -5, reputationDelta: 2 } },
-        { id: "sgk_access", name: "Geniş Erişim & SGK", summary: "Hasta +%18, itibar +8; marj -%8.", modifiers: { patientMultiplier: 1.18, revenueMultiplier: 0.92, reputationDelta: 8 } }
+        { id: "medical_tourism", name: "Sağlık Turizmi", summary: "Gelir +%15; memnuniyet -4.", modifiers: { revenueMultiplier: 1.15, satisfactionDelta: -4, reputationDelta: 2 } },
+        { id: "sgk_access", name: "Geniş Erişim", summary: "Hasta +%12, itibar +6; gelir -%6.", modifiers: { patientMultiplier: 1.12, revenueMultiplier: 0.94, reputationDelta: 6 } }
       ]
     }
   ],
 
   crisisCards: [
     {
-      id: "mr_breakdown", category: "KRİZ • Operasyonel", title: "MR Cihazı Arızası", text: "Radyoloji servisindeki MR cihazı devre dışı kaldı.",
+      id: "mr_breakdown", category: "KRİZ • Operasyon", title: "MR Arızası", text: "Radyoloji MR cihazı durdu.",
       choices: [
-        { label: "Acil Parça Getirt (-28.000 ₺)", effect: { revolving: -28000, satisfaction: 2, reputation: 2 }, result: "Arıza 1 günde çözüldü." },
-        { label: "Dışarıdan Hizmet Al (-8.000 ₺)", effect: { revolving: -8000, satisfaction: -2 }, result: "Hastalar yönlendirildi." }
+        { label: "Acil Parça (-32.000 ₺)", effect: { revolving: -32000, satisfaction: 2, reputation: 2 }, result: "Cihaz onarıldı." },
+        { label: "Dış Hizmet (-10.000 ₺)", effect: { revolving: -10000, satisfaction: -2 }, result: "Sevk yapıldı." }
       ]
     },
     {
-      id: "tender_insurance", category: "İHALE • Teklif", title: "Özel Sigorta Anlaşması", text: "Büyük bir özel sigorta şirketi anlaşma teklif ediyor.",
+      id: "tender_insurance", category: "İHALE", title: "Sigorta Anlaşması", text: "Özel sigorta teklifi geldi.",
       choices: [
-        { label: "İmzala (+25.000 ₺, İtibar +3, Memnuniyet -2)", effect: { revolving: 25000, reputation: 3, satisfaction: -2, merit: 12 }, result: "Sigorta anlaşması imzalandı." },
-        { label: "Reddet (Mevcut düzene devam)", effect: { morale: 2 }, result: "Teklif reddedildi." }
+        { label: "İmzala (+28.000 ₺, +14 Liyakat)", effect: { revolving: 28000, reputation: 2, satisfaction: -2, merit: 14 }, result: "Anlaşma imzalandı." },
+        { label: "Reddet", effect: { morale: 2 }, result: "Reddedildi." }
       ]
     },
     {
-      id: "patient_complaint", category: "ŞİKAYET • Kalite", title: "Hasta Bekleme Şikayeti", text: "Yorgunluk veya stok eksikliği nedeniyle bir hasta şikayette bulundu.",
+      id: "patient_complaint", category: "ŞİKAYET", title: "Bekleme Şikayeti", text: "Kadro darboğazı şikayet doğurdu.",
       choices: [
-        { label: "Özür & Ücretsiz Kontrol (-3.500 ₺)", effect: { revolving: -3500, satisfaction: 3, reputation: 1 }, result: "Şikayet tatlıya bağlandı." },
-        { label: "Görmezden Gel (-3 İtibar)", effect: { reputation: -3, satisfaction: -3 }, result: "Sosyal medyada tepki oluştu." }
-      ]
-    },
-    {
-      id: "tender_interns", category: "İHALE • Eğitim", title: "Üniversite Stajyer Programı", text: "Tıp fakültesi hastanene stajyer göndermek istiyor.",
-      choices: [
-        { label: "Kabul Et (+12.000 ₺, +15 Liyakat, +10 AP)", effect: { revolving: 12000, merit: 15, ap: 10, energy: -10 }, result: "Stajyerler göreve başladı." },
-        { label: "Kadro Dolu De", effect: { satisfaction: 1 }, result: "Program ertelendi." }
+        { label: "Özür (-4.500 ₺)", effect: { revolving: -4500, satisfaction: 3, reputation: 1 }, result: "Kapatıldı." },
+        { label: "Görmezden Gel (-3 İtibar)", effect: { reputation: -3, satisfaction: -3 }, result: "İtibar düştü." }
       ]
     }
   ]
