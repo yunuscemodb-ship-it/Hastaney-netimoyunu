@@ -1,4 +1,4 @@
-// data.js - Hastane Yönetimi Idle Veri Mimarisi (v14.1 Balanced + Micro)
+// data.js - Hastane Yönetimi Idle Veri Mimarisi (v15.0)
 
 const GAME_DATA = {
   weekDays: ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
@@ -121,14 +121,14 @@ const GAME_DATA = {
   ],
 
   departments: [
-    { id: "polyclinic", name: "Poliklinik Odaları", desc: "Kapasite ve temel akış.", baseCost: 24000, costGrowth: 1.72, maxLevel: 30, capacityPerLevel: 8, revPerLevel: 0, dailyCostPerLevel: 320, staffKey: "doctor", staffPerDeptLv: 0.45 },
-    { id: "emergency", name: "Acil Servis", desc: "Acil kapasite ve gelir.", baseCost: 38000, costGrowth: 1.75, maxLevel: 30, capacityPerLevel: 7, revPerLevel: 9, dailyCostPerLevel: 480, staffKey: "doctor", staffPerDeptLv: 0.5 },
-    { id: "lab", name: "Laboratuvar & Radyoloji", desc: "Birim gelir artışı.", baseCost: 50000, costGrowth: 1.78, maxLevel: 30, capacityPerLevel: 4, revPerLevel: 18, dailyCostPerLevel: 580, staffKey: "nurse", staffPerDeptLv: 0.7 },
-    { id: "inpatient", name: "Yataklı Servis", desc: "Yatak kapasitesi.", baseCost: 44000, costGrowth: 1.75, maxLevel: 30, capacityPerLevel: 8, revPerLevel: 8, dailyCostPerLevel: 440, staffKey: "nurse", staffPerDeptLv: 0.8 },
-    { id: "surgery", name: "Ameliyathane Bloğu", desc: "Yüksek gelir.", baseCost: 92000, costGrowth: 1.82, maxLevel: 25, capacityPerLevel: 3, revPerLevel: 36, dailyCostPerLevel: 980, staffKey: "doctor", staffPerDeptLv: 0.65 },
-    { id: "icu", name: "Yoğun Bakım (YBÜ)", desc: "Kritik vaka geliri.", baseCost: 115000, costGrowth: 1.82, maxLevel: 25, capacityPerLevel: 2, revPerLevel: 44, dailyCostPerLevel: 1150, staffKey: "nurse", staffPerDeptLv: 0.9 },
-    { id: "physio", name: "Fizik Tedavi", desc: "Düzenli rehabilitasyon.", baseCost: 60000, costGrowth: 1.74, maxLevel: 25, capacityPerLevel: 5, revPerLevel: 16, dailyCostPerLevel: 420, staffKey: "support", staffPerDeptLv: 1.0 },
-    { id: "checkup", name: "Check-Up & Turizm", desc: "VIP gelir.", baseCost: 140000, costGrowth: 1.86, maxLevel: 20, capacityPerLevel: 4, revPerLevel: 58, dailyCostPerLevel: 920, staffKey: "support", staffPerDeptLv: 1.1 }
+    { id: "polyclinic", name: "Poliklinik Odaları", desc: "Kapasite ve gelir +%0.6/lv.", baseCost: 24000, costGrowth: 1.72, maxLevel: 30, capacityPerLevel: 8, revPerLevel: 0, dailyCostPerLevel: 320, staffKey: "doctor", staffPerDeptLv: 0.45 },
+    { id: "emergency", name: "Acil Servis", desc: "Acil kapasite ve gelir +%0.9/lv.", baseCost: 38000, costGrowth: 1.75, maxLevel: 30, capacityPerLevel: 7, revPerLevel: 9, dailyCostPerLevel: 480, staffKey: "doctor", staffPerDeptLv: 0.5 },
+    { id: "lab", name: "Laboratuvar & Radyoloji", desc: "Birim gelir ve Ar-Ge +%1.0/lv.", baseCost: 50000, costGrowth: 1.78, maxLevel: 30, capacityPerLevel: 4, revPerLevel: 18, dailyCostPerLevel: 580, staffKey: "nurse", staffPerDeptLv: 0.7 },
+    { id: "inpatient", name: "Yataklı Servis", desc: "Yatak kapasitesi ve moral ivmesi.", baseCost: 44000, costGrowth: 1.75, maxLevel: 30, capacityPerLevel: 8, revPerLevel: 8, dailyCostPerLevel: 440, staffKey: "nurse", staffPerDeptLv: 0.8 },
+    { id: "surgery", name: "Ameliyathane Bloğu", desc: "Yüksek gelir +%1.4/lv.", baseCost: 92000, costGrowth: 1.82, maxLevel: 25, capacityPerLevel: 3, revPerLevel: 36, dailyCostPerLevel: 980, staffKey: "doctor", staffPerDeptLv: 0.65 },
+    { id: "icu", name: "Yoğun Bakım (YBÜ)", desc: "Pasif AP +0.008/sn/lv.", baseCost: 115000, costGrowth: 1.82, maxLevel: 25, capacityPerLevel: 2, revPerLevel: 44, dailyCostPerLevel: 1150, staffKey: "nurse", staffPerDeptLv: 0.9 },
+    { id: "physio", name: "Fizik Tedavi", desc: "Stok tüketimi -%0.6/lv.", baseCost: 60000, costGrowth: 1.74, maxLevel: 25, capacityPerLevel: 5, revPerLevel: 16, dailyCostPerLevel: 420, staffKey: "support", staffPerDeptLv: 1.0 },
+    { id: "checkup", name: "Check-Up & Turizm", desc: "VIP gelir ve liyakat +%1.2/lv.", baseCost: 140000, costGrowth: 1.86, maxLevel: 20, capacityPerLevel: 4, revPerLevel: 58, dailyCostPerLevel: 920, staffKey: "support", staffPerDeptLv: 1.1 }
   ],
 
   prCampaigns: [
@@ -145,13 +145,12 @@ const GAME_DATA = {
     { id: "tech_heli", name: "Helikopter Pisti", cost: 640000, minTier: 2, revMult: 1.18, costMult: 1.0, rep: 18, desc: "Gelir +%18." }
   ],
 
-    staffTypes: [
+  staffTypes: [
     { id: "doctor", name: "Uzman Doktor", desc: "Gelir +%1.8, AP +0.015/sn, Ar-Ge +%5/kişi.", hireCost: 22000, dailySalary: 950, capacityBonus: 6, revBonus: 7, moraleEffect: 0 },
     { id: "nurse", name: "Hemşire", desc: "Gelir +%1.2, moral ve kapasite desteği.", hireCost: 12000, dailySalary: 480, capacityBonus: 4, revBonus: 0, moraleEffect: 0.4 },
     { id: "support", name: "Destek Personeli", desc: "Gelir +%0.8, stok tüketimi -%0.8/kişi.", hireCost: 7500, dailySalary: 280, capacityBonus: 2, revBonus: 0, moraleEffect: 0.3 },
     { id: "buyer", name: "Satın Alma Uzmanı", desc: "Oto stok + AP çarpanı +%1.0/kişi.", hireCost: 18000, dailySalary: 420, capacityBonus: 0, revBonus: 0, moraleEffect: 0.1 }
   ],
-
 
   missions: [
     { id: "m_poly3", title: "Poliklinik Temeli", desc: "Poliklinik Odalarını Seviye 3 yap.", check: (s) => (s.departments.polyclinic || 1) >= 3, rewardRevolving: 18000, rewardMerit: 30 },
