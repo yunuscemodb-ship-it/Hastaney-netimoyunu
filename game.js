@@ -48,6 +48,11 @@ const defaultState = (prestigeCount = 0) => ({
   logs: ["v14 Başladı: Kadro darboğazı, kilometre taşları ve yavaş idle ritmi aktif."],
   activeCrisis: null,
   lastTick: Date.now()
+    microLv: {
+    mu_triage_pad: 0, mu_barcode: 0, mu_tea_corner: 0,
+    mu_desk: 0, mu_intern_ap: 0, mu_archive_merit: 0
+  },
+
 });
 
 let state = loadState();
