@@ -33,7 +33,7 @@ const GAME_DATA = {
   adminPerks: [
     { id: "perk_night_shift", name: "Gece Nöbeti Teşviki", desc: "Enerji tüketimini %20 azaltır.", meritCost: 60, energyMult: 0.8, revMult: 1.0 },
     { id: "perk_fast_permit", name: "Hızlı Ruhsatlandırma", desc: "Tüm gelirleri +%8 artırır.", meritCost: 120, energyMult: 1.0, revMult: 1.08 },
-    { id: "perk_regional_ sevk", name: "Bölgesel Sevk Yetkisi", desc: "Tüm gelirleri +%12 ve AP üretimini +0.1/sn artırır.", meritCost: 220, energyMult: 1.0, revMult: 1.12, apPerSec: 0.1 }
+    { id: "perk_regional_sevk", name: "Bölgesel Sevk Yetkisi", desc: "Tüm gelirleri +%12 ve AP üretimini +0.1/sn artırır.", meritCost: 220, energyMult: 1.0, revMult: 1.12, apPerSec: 0.1 }
   ],
 
   chiefs: [
