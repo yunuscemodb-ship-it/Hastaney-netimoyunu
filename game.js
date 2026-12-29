@@ -621,3 +621,206 @@ window.upgradeBranch = function(cityId) {
 window.doPrestige = function() {
   const reqCash = 500000 * (state.prestigeCount + 1);
   const reqMerit = 300 * (state.prestigeCount + 1);
+  if (state.revolvingFund < reqCash || state.merit < reqMerit) return;
+  if (!confirm("Holding kurularak ilerleme sıfırlanacak ve kalıcı +%50 gelir çarpanı kazanacaksın. Onaylıyor musun?")) return;
+  state = defaultState(state.prestigeCount + 1);
+  saveState();
+  renderAll();
+};
+
+window.runPR = function(id) {
+  const c = GAME_DATA.prCampaigns.find(x => x.id === id);
+  if (!c || state.revolvingFund < c.cost) return;
+  state.revolvingFund -= c.cost;
+  state.reputation = clamp(state.reputation + c.rep, 0, 100);
+  state.satisfaction = clamp(state.satisfaction + c.sat, 0, 100);
+  state.merit += c.merit;
+  addLog(`PR Kampanyası: ${c.name}!`);
+  spawnFloat(`+${c.rep} İtibar!`, "#fbbf24");
+  saveState(); renderAll();
+};
+
+window.buyTech = function(id) {
+  const t = GAME_DATA.technologies.find(x => x.id === id);
+  if (!t || state.unlockedTechs.includes(id) || state.revolvingFund < t.cost) return;
+  state.revolvingFund -= t.cost;
+  state.unlockedTechs.push(id);
+  state.reputation = clamp(state.reputation + (t.rep || 0), 0, 100);
+  state.merit += 30;
+  addLog(`Teknoloji açıldı: ${t.name}!`);
+  saveState(); renderAll();
+};
+
+window.buyStock = function(amount) {
+  const needed = Math.min(amount, 100 - state.stock);
+  if (needed <= 0) return;
+  const cost = Math.round(needed * state.stockPricePerUnit);
+  if (state.revolvingFund < cost) { alert("Yeterli Döner Sermaye yok!"); return; }
+  state.revolvingFund -= cost;
+  state.stock = clamp(state.stock + needed, 0, 100);
+  addLog(`+${Math.round(needed)}% stok alındı.`);
+  saveState(); renderAll();
+};
+
+window.upgradeDept = function(id) {
+  const d = GAME_DATA.departments.find(x => x.id === id);
+  const lvl = state.departments[id] || 0;
+  const cost = getDeptCost(d);
+  if (lvl >= d.maxLevel || state.revolvingFund < cost) return;
+  state.revolvingFund -= cost;
+  state.departments[id] = lvl + 1;
+  state.reputation = clamp(state.reputation + 2, 0, 100);
+  state.merit += 5;
+  addLog(`${d.name} Lv ${lvl + 1} yapıldı!`);
+  spawnFloat(`Lv ${lvl + 1}!`, "#38bdf8");
+  saveState(); renderAll();
+};
+
+window.hireStaff = function(id) {
+  const s = GAME_DATA.staffTypes.find(x => x.id === id);
+  if (state.revolvingFund < s.hireCost) return;
+  state.revolvingFund -= s.hireCost;
+  state.staff[id] = (state.staff[id] || 0) + 1;
+  state.morale = clamp(state.morale + 1, 0, 100);
+  state.reputation = clamp(state.reputation + 1, 0, 100);
+  addLog(`Yeni ${s.name} işe alındı.`);
+  saveState(); renderAll();
+};
+
+window.fireStaff = function(id) {
+  if ((state.staff[id] || 0) <= 0) return;
+  state.staff[id] -= 1;
+  state.morale = clamp(state.morale - 3, 0, 100);
+  addLog(`1 personel çıkarıldı.`);
+  saveState(); renderAll();
+};
+
+window.claimMission = function(id) {
+  const m = GAME_DATA.missions.find(x => x.id === id);
+  if (!m || state.claimedMissions.includes(id) || !m.check(state)) return;
+  state.claimedMissions.push(id);
+  state.revolvingFund += m.rewardRevolving;
+  state.merit += m.rewardMerit;
+  addLog(`Görev tamamlandı: ${m.title}!`);
+  spawnFloat(`+${formatMoney(m.rewardRevolving)}`, "#fbbf24");
+  saveState(); renderAll();
+};
+
+window.resolveCrisis = function(idx) {
+  const c = state.activeCrisis.choices[idx];
+  const ef = c.effect || {};
+  if (ef.revolving) state.revolvingFund += ef.revolving;
+  if (ef.satisfaction) state.satisfaction = clamp(state.satisfaction + ef.satisfaction, 0, 100);
+  if (ef.morale) state.morale = clamp(state.morale + ef.morale, 0, 100);
+  if (ef.reputation) state.reputation = clamp(state.reputation + ef.reputation, 0, 100);
+  if (ef.merit) state.merit += ef.merit;
+  addLog(`[KRİZ] ${c.result}`);
+  state.activeCrisis = null;
+  saveState(); renderAll();
+};
+
+window.upgradeTier = function() {
+  const next = GAME_DATA.tiers[state.tier + 1];
+  if (!next || state.reputation < next.minReputation || state.merit < next.minMerit) return;
+  state.tier += 1;
+  state.generalBudget = next.baseGeneralBudget;
+  addLog(`TEBRİKLER! Yeni sınıf: ${next.name}`);
+  saveState(); renderAll();
+};
+
+window.claimGrant = function(id) {
+  const g = GAME_DATA.grants.find(x => x.id === id);
+  const cost = Math.round(g.totalCost * (1 - g.subsidyRatio));
+  if (state.claimedGrants.includes(id) || state.revolvingFund < cost) return;
+  state.revolvingFund -= cost;
+  state.claimedGrants.push(id);
+  if (g.effects.satisfaction) state.satisfaction = clamp(state.satisfaction + g.effects.satisfaction, 0, 100);
+  if (g.effects.reputation) state.reputation = clamp(state.reputation + g.effects.reputation, 0, 100);
+  if (g.effects.meritBonus) state.merit += g.effects.meritBonus;
+  addLog(`Hibe onaylandı: ${g.title}`);
+  saveState(); renderAll();
+};
+
+window.selectPolicy = function(catId, optId) {
+  const opt = GAME_DATA.policies.find(c => c.id === catId).options.find(o => o.id === optId);
+  if (state.selectedPolicies[catId] === optId) return;
+  state.selectedPolicies[catId] = optId;
+  addLog(`Politika: ${opt.name}`);
+  saveState(); renderAll();
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  applyOfflineEarnings();
+  spawnNewCase();
+  renderAll();
+  setInterval(gameTick, 1000);
+  setInterval(saveState, 10000);
+
+  document.getElementById("btn-manual-treat").addEventListener("click", (e) => {
+    const gain = Math.round(getHospitalStats().revPerPatient * getModifiers().revMult * getComboMult());
+    state.revolvingFund += gain;
+    spawnFloat(`+${formatMoney(gain)}`, "#34d399", e.clientX, e.clientY);
+    renderTopStats();
+  });
+
+  document.getElementById("btn-speed").addEventListener("click", (e) => {
+    gameSpeed = gameSpeed === 1 ? 2 : (gameSpeed === 2 ? 5 : 1);
+    e.target.textContent = `${gameSpeed}x`;
+    renderTopStats();
+  });
+
+  document.getElementById("btn-toggle-idle").addEventListener("click", (e) => {
+    idlePaused = !idlePaused;
+    e.target.textContent = idlePaused ? "▶" : "⏸";
+    document.getElementById("shift-status").textContent = idlePaused
+      ? "Otomatik işletme duraklatıldı."
+      : "Otomatik işletme aktif. Her gün sonunda maaş ve bütçe dengelenir.";
+    renderTopStats();
+  });
+
+  document.getElementById("btn-buy-stock-25").addEventListener("click", () => buyStock(25));
+  document.getElementById("btn-buy-stock-max").addEventListener("click", () => buyStock(100));
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    if (confirm("Tüm ilerleme sıfırlansın mı?")) {
+      localStorage.removeItem(SAVE_KEY);
+      state = defaultState();
+      spawnNewCase();
+      renderAll();
+    }
+  });
+
+  document.getElementById("revolving-slider").addEventListener("input", (e) => {
+    state.investRatio = Number(e.target.value);
+    saveState();
+    document.getElementById("ratio-invest-label").textContent = `%${state.investRatio}`;
+    document.getElementById("ratio-bonus-label").textContent = `%${100 - state.investRatio}`;
+    renderTopStats();
+  });
+
+  document.getElementById("btn-take-loan").addEventListener("click", () => {
+    const amount = Math.min(25000, getCreditRating().maxLoan - state.debt);
+    if (amount <= 0) { alert("Kredi limitin dolu!"); return; }
+    state.debt += amount; state.revolvingFund += amount;
+    addLog(`Bankadan ${formatMoney(amount)} kredi çekildi.`);
+    saveState(); renderAll();
+  });
+
+  document.getElementById("btn-pay-loan").addEventListener("click", () => {
+    const amount = Math.min(25000, state.debt, state.revolvingFund);
+    if (amount <= 0) return;
+    state.debt -= amount; state.revolvingFund -= amount;
+    state.creditScore = clamp(state.creditScore + 2, 0, 100);
+    addLog(`Bankaya ${formatMoney(amount)} borç ödendi.`);
+    saveState(); renderAll();
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+});
