@@ -145,12 +145,13 @@ const GAME_DATA = {
     { id: "tech_heli", name: "Helikopter Pisti", cost: 640000, minTier: 2, revMult: 1.18, costMult: 1.0, rep: 18, desc: "Gelir +%18." }
   ],
 
-  staffTypes: [
-    { id: "doctor", name: "Uzman Doktor", desc: "Bölüm darboğazını açar, +%5 Ar-Ge hızı.", hireCost: 22000, dailySalary: 950, capacityBonus: 6, revBonus: 7, moraleEffect: 0 },
-    { id: "nurse", name: "Hemşire", desc: "Yatak/lab verimini açar, morali korur.", hireCost: 12000, dailySalary: 480, capacityBonus: 4, revBonus: 0, moraleEffect: 0.4 },
-    { id: "support", name: "Destek Personeli", desc: "Fizik/VIP verimini açar.", hireCost: 7500, dailySalary: 280, capacityBonus: 2, revBonus: 0, moraleEffect: 0.3 },
-    { id: "buyer", name: "Satın Alma Uzmanı", desc: "Stok %40 altındayken otomatik alır.", hireCost: 18000, dailySalary: 420, capacityBonus: 0, revBonus: 0, moraleEffect: 0.1 }
+    staffTypes: [
+    { id: "doctor", name: "Uzman Doktor", desc: "Gelir +%1.8, AP +0.015/sn, Ar-Ge +%5/kişi.", hireCost: 22000, dailySalary: 950, capacityBonus: 6, revBonus: 7, moraleEffect: 0 },
+    { id: "nurse", name: "Hemşire", desc: "Gelir +%1.2, moral ve kapasite desteği.", hireCost: 12000, dailySalary: 480, capacityBonus: 4, revBonus: 0, moraleEffect: 0.4 },
+    { id: "support", name: "Destek Personeli", desc: "Gelir +%0.8, stok tüketimi -%0.8/kişi.", hireCost: 7500, dailySalary: 280, capacityBonus: 2, revBonus: 0, moraleEffect: 0.3 },
+    { id: "buyer", name: "Satın Alma Uzmanı", desc: "Oto stok + AP çarpanı +%1.0/kişi.", hireCost: 18000, dailySalary: 420, capacityBonus: 0, revBonus: 0, moraleEffect: 0.1 }
   ],
+
 
   missions: [
     { id: "m_poly3", title: "Poliklinik Temeli", desc: "Poliklinik Odalarını Seviye 3 yap.", check: (s) => (s.departments.polyclinic || 1) >= 3, rewardRevolving: 18000, rewardMerit: 30 },
