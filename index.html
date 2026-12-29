@@ -7,11 +7,9 @@
   <title>Hastane Yönetimi Simülatörü</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" type="image/png" href="icon-512.png" />
-<link rel="apple-touch-icon" href="icon-512.png" />
-<link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="manifest" href="manifest.json" />
 </head>
-  
-
 <body>
   <div class="app-container">
     <!-- Üst Başlık ve Hastane Sınıfı -->
@@ -56,10 +54,11 @@
       </div>
     </section>
 
-    <!-- Alt Bilgiler (İtibar & Liyakat) -->
+    <!-- Alt Bilgiler (İtibar, Liyakat, Kapasite, Borç) -->
     <section class="glass-card mini-stats">
-      <div>İtibar: <strong id="stat-reputation">50</strong>/100</div>
-      <div>Liyakat Puanı: <strong id="stat-merit">0</strong></div>
+      <div>İtibar: <strong id="stat-reputation">50</strong></div>
+      <div>Liyakat: <strong id="stat-merit">0</strong></div>
+      <div>Kapasite: <strong id="stat-capacity">40</strong>/g</div>
       <div>Borç: <strong class="text-red" id="stat-debt">0 ₺</strong></div>
     </section>
 
@@ -75,6 +74,11 @@
     <main class="tab-content">
       <!-- 1. GENEL BAKIŞ -->
       <section class="tab-pane active" id="tab-overview">
+        <div class="glass-card section-card">
+          <h2>Bakanlık Hedefleri (KPI Görevleri)</h2>
+          <div id="missions-list" class="card-list"></div>
+        </div>
+
         <div class="glass-card section-card">
           <h2>Döner Sermaye Dağılımı</h2>
           <p class="muted">Gelirin yatırım ve personel teşvik (ek ödeme) arasındaki payını ayarla.</p>
@@ -96,51 +100,48 @@
 
         <div class="glass-card section-card">
           <h2>Hastane Sınıfı Yükseltme</h2>
-          <div id="tier-upgrade-container">
-            <!-- game.js tarafından doldurulacak -->
-          </div>
+          <div id="tier-upgrade-container"></div>
         </div>
       </section>
 
-      <!-- 2. FİNANS & BANKA -->
+      <!-- 2. KADRO & BİRİM YÜKSELTMELERİ -->
+      <section class="tab-pane" id="tab-manage">
+        <div class="glass-card section-card">
+          <h2>Bölüm & Ekipman Yükseltmeleri</h2>
+          <p class="muted">Birimleri geliştirerek hasta kapasiteni, gelirini (DÜS/DÜM) ve memnuniyeti kalıcı olarak artır.</p>
+          <div id="departments-list" class="card-list"></div>
+        </div>
+
+        <div class="glass-card section-card">
+          <h2>Personel Yönetimi (İşe Alım)</h2>
+          <p class="muted">Yeterli doktor ve hemşire olmadan yüksek kapasiteye ulaşamazsın.</p>
+          <div id="staff-list" class="card-list"></div>
+        </div>
+      </section>
+
+      <!-- 3. FİNANS & BANKA -->
       <section class="tab-pane" id="tab-finance">
         <div class="glass-card section-card">
           <h2>Banka & Kredi Yönetimi</h2>
-          <div id="bank-status">
-            <!-- game.js tarafından doldurulacak -->
-          </div>
+          <div id="bank-status"></div>
           <div class="btn-row">
-            <button class="btn-secondary" id="btn-take-loan">Kredi Çek</button>
-            <button class="btn-outline" id="btn-pay-loan">Borç Öde</button>
+            <button class="btn-secondary" id="btn-take-loan">Kredi Çek (+25K)</button>
+            <button class="btn-outline" id="btn-pay-loan">Borç Öde (-25K)</button>
           </div>
         </div>
 
         <div class="glass-card section-card">
           <h2>CB / Bakanlık Hibeleri</h2>
-          <div id="grants-list" class="card-list">
-            <!-- game.js tarafından doldurulacak -->
-          </div>
+          <div id="grants-list" class="card-list"></div>
         </div>
       </section>
 
-      <!-- 3. SAĞLIK POLİTİKALARI -->
+      <!-- 4. SAĞLIK POLİTİKALARI -->
       <section class="tab-pane" id="tab-policies">
         <div class="glass-card section-card">
           <h2>Sağlık Politikaları Ağacı</h2>
           <p class="muted">Seçtiğin politikalar hastane gelirini, maliyetini ve moralini kalıcı olarak etkiler.</p>
-          <div id="policies-list" class="card-list">
-            <!-- game.js tarafından doldurulacak -->
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. BAŞLANGIÇ REHBERİ -->
-      <section class="tab-pane" id="tab-guide">
-        <div class="glass-card section-card">
-          <h2>Oyuncu Başlangıç Rehberi</h2>
-          <div id="guide-list" class="card-list">
-            <!-- game.js tarafından doldurulacak -->
-          </div>
+          <div id="policies-list" class="card-list"></div>
         </div>
       </section>
     </main>
@@ -151,6 +152,10 @@
         <span class="nav-icon">🏥</span>
         <span>Genel</span>
       </button>
+      <button class="nav-btn" data-tab="tab-manage">
+        <span class="nav-icon">⬆️</span>
+        <span>Kadro</span>
+      </button>
       <button class="nav-btn" data-tab="tab-finance">
         <span class="nav-icon">🏦</span>
         <span>Finans</span>
@@ -158,10 +163,6 @@
       <button class="nav-btn" data-tab="tab-policies">
         <span class="nav-icon">📜</span>
         <span>Politika</span>
-      </button>
-      <button class="nav-btn" data-tab="tab-guide">
-        <span class="nav-icon">📘</span>
-        <span>Rehber</span>
       </button>
     </nav>
   </div>
@@ -172,22 +173,20 @@
       <span class="crisis-badge" id="crisis-category">KRİZ</span>
       <h2 id="crisis-title">Kriz Başlığı</h2>
       <p id="crisis-text">Kriz açıklaması burada görünecek.</p>
-      <div class="crisis-choices" id="crisis-choices">
-        <!-- game.js tarafından butonlar eklenecek -->
-      </div>
+      <div class="crisis-choices" id="crisis-choices"></div>
     </div>
   </div>
 
   <script src="data.js"></script>
   <script src="game.js"></script>
   <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch((err) => {
-        console.log("SW kayıt hatası:", err);
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.log("SW kayıt hatası:", err);
+        });
       });
-    });
-  }
+    }
   </script>
 </body>
 </html>
