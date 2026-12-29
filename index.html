@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
-  <title>Hastane Yönetimi Idle v13</title>
-  <link rel="stylesheet" href="style.css?v=13" />
+  <title>Hastane Yönetimi Idle v14</title>
+  <link rel="stylesheet" href="style.css?v=14" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
   <link rel="manifest" href="manifest.json" />
@@ -15,7 +15,6 @@
   <div id="toast-bar" class="toast-bar hidden"></div>
 
   <div class="app-container">
-    <!-- Üst Başlık -->
     <header class="glass-card top-header">
       <div class="header-left">
         <span class="tier-badge" id="hospital-tier">Semt Kliniği / ASM</span>
@@ -32,13 +31,11 @@
       </div>
     </header>
 
-    <!-- Aktif Etkinlik Bandı -->
     <div id="rush-banner" class="rush-banner hidden">
-      <span id="rush-title">🚑 AMBULANS KONVOYU! 2x Gelir</span>
+      <span id="rush-title">🚑 AMBULANS KONVOYU! 1.6x Gelir</span>
       <strong id="rush-timer">15s</strong>
     </div>
 
-    <!-- 4 Ana Gösterge -->
     <section class="stats-grid">
       <div class="glass-card stat-card">
         <span class="stat-label">Genel Bütçe</span>
@@ -48,7 +45,7 @@
 
       <div class="glass-card stat-card">
         <span class="stat-label">Döner Sermaye</span>
-        <span class="stat-value text-emerald" id="stat-revolving">15.000 ₺</span>
+        <span class="stat-value text-emerald" id="stat-revolving">12.000 ₺</span>
         <div class="sub-info" id="stat-credit-grade">Kredi Notu: C</div>
       </div>
 
@@ -65,26 +62,23 @@
       </div>
     </section>
 
-    <!-- Mini Bilgi Şeridi -->
     <section class="glass-card mini-stats">
       <div>İtibar: <strong id="stat-reputation">40</strong></div>
       <div>Liyakat: <strong id="stat-merit">0</strong></div>
       <div>AP: <strong class="text-purple" id="stat-ap">0</strong></div>
-      <div>Combo: <strong class="text-amber" id="stat-combo">x0</strong></div>
+      <div>Kadro: <strong class="text-blue" id="stat-staffing">%100</strong></div>
       <div>Holding: <strong class="text-emerald" id="stat-prestige">x1.0</strong></div>
     </section>
 
-    <!-- Kontrol Barı -->
     <section class="action-bar btn-row" style="margin-top:0;">
       <button class="btn-primary" id="btn-manual-treat" style="flex:2;">
         <span>⚡ Hasta Bak</span>
-        <span class="btn-arrow" id="manual-earn-label">+120 ₺</span>
+        <span class="btn-arrow" id="manual-earn-label">+45 ₺</span>
       </button>
       <button class="btn-secondary" id="btn-speed" style="flex:0.7;">1x</button>
       <button class="btn-outline" id="btn-toggle-idle" style="flex:0.7;">⏸</button>
     </section>
 
-    <!-- Sekme İçerikleri (4 Sade Sekme) -->
     <main class="tab-content">
       <!-- 1. GENEL -->
       <section class="tab-pane active" id="tab-overview">
@@ -98,7 +92,7 @@
 
         <div class="glass-card section-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <h2>☕ Ekip Enerjisi & Vardiya</h2>
+            <h2>☕ Ekip Enerjisi & Darboğaz</h2>
             <span class="sub-info" id="energy-label">%100</span>
           </div>
           <div class="progress-bar" style="margin-bottom:8px;">
@@ -106,20 +100,20 @@
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <span class="sub-info" id="shift-status">Vardiya: Aktif</span>
-            <button class="btn-secondary" id="btn-coffee-break" style="flex:0 0 auto; padding:7px 14px;">☕ Mola Ver (-2.000 ₺)</button>
+            <button class="btn-secondary" id="btn-coffee-break" style="flex:0 0 auto; padding:7px 14px;">☕ Mola (-2.500 ₺)</button>
           </div>
         </div>
 
         <div class="glass-card section-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <h2>Gün İlerlemesi</h2>
+            <h2>Gün İlerlemesi (38 sn)</h2>
             <span class="sub-info" id="auto-buyer-status">Oto Stok: Kapalı</span>
           </div>
           <div class="progress-bar"><div class="progress-fill bg-blue" id="bar-day-progress" style="width: 0%"></div></div>
         </div>
 
         <div class="glass-card section-card">
-          <h2>Sıradaki Hedefler (KPI)</h2>
+          <h2>Sıradaki Hedef</h2>
           <div id="missions-list" class="card-list"></div>
         </div>
 
@@ -133,14 +127,14 @@
       <section class="tab-pane" id="tab-hospital">
         <div class="glass-card sub-tabs">
           <button class="sub-tab-btn active" data-sub="sub-depts">Bölümler</button>
-          <button class="sub-tab-btn" data-sub="sub-staff">Personel</button>
-          <button class="sub-tab-btn" data-sub="sub-chief">Klinik Şefi</button>
+          <button class="sub-tab-btn" data-sub="sub-staff">Kadro</button>
+          <button class="sub-tab-btn" data-sub="sub-chief">Şef</button>
         </div>
 
         <div class="sub-pane active" id="sub-depts">
           <div class="glass-card section-card">
-            <h2>Bölüm Yükseltmeleri, Uzmanlaşma & Bakım</h2>
-            <p class="muted">Seviye 3'te uzmanlaşma seçebilir, x5 toplu yükseltebilir veya onarabilirsin.</p>
+            <h2>Bölümler & Kilometre Taşları</h2>
+            <p class="muted">Lv 5 / 10 / 20 eşiklerinde çarpan açılır. Kadro eksikse kapasite kısılır.</p>
             <div id="departments-list" class="card-list"></div>
           </div>
         </div>
@@ -148,7 +142,7 @@
         <div class="sub-pane" id="sub-staff">
           <div class="glass-card section-card">
             <h2>Personel Kadrosu</h2>
-            <p class="muted">Uzman Doktorlar Ar-Ge hızını +%5 artırır. Satın Alma Uzmanı otomatik stok alır.</p>
+            <p class="muted">Her bölümün verimi ilgili kadroya bağlıdır; doktorlar Ar-Ge hızını artırır.</p>
             <div id="staff-list" class="card-list"></div>
           </div>
         </div>
@@ -156,7 +150,6 @@
         <div class="sub-pane" id="sub-chief">
           <div class="glass-card section-card">
             <h2>Nöbetçi Klinik Şefi</h2>
-            <p class="muted">Hastanene özel kalıcı bonus verecek bir şef seç.</p>
             <div id="chiefs-list" class="card-list"></div>
           </div>
         </div>
@@ -187,57 +180,36 @@
       <section class="tab-pane" id="tab-admin">
         <div class="glass-card sub-tabs">
           <button class="sub-tab-btn active" data-sub="sub-research">Ar-Ge</button>
-          <button class="sub-tab-btn" data-sub="sub-growth">PR & Tech</button>
-          <button class="sub-tab-btn" data-sub="sub-finance">Finans</button>
-          <button class="sub-tab-btn" data-sub="sub-strategy">Strateji</button>
+          <button class="sub-tab-btn" data-sub="sub-economy">Ekonomi</button>
+          <button class="sub-tab-btn" data-sub="sub-system">Sistem</button>
         </div>
 
         <div class="sub-pane active" id="sub-research">
           <div class="glass-card section-card">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h2>🔬 Bilimsel Araştırmalar (Ar-Ge)</h2>
+              <h2>🔬 Bilimsel Araştırmalar</h2>
               <span class="sub-info text-purple" id="research-speed-label">Hız: 1.0x</span>
             </div>
-            <p class="muted" id="passive-ap-label">Pasif AP: +0.0/sn</p>
+            <p class="muted" id="passive-ap-label">Pasif AP: +0.00/sn</p>
             <div id="active-research-box"></div>
             <div id="research-list" class="card-list" style="margin-top:10px;"></div>
           </div>
           <div class="glass-card section-card">
-            <h2>♻️ Tekrarlanabilir Ar-Ge (AP Harcama)</h2>
+            <h2>♻️ Kademeli Ar-Ge (Lv 25)</h2>
             <div id="repeatable-research-list" class="card-list"></div>
           </div>
         </div>
 
-        <div class="sub-pane" id="sub-growth">
-          <div class="glass-card section-card">
-            <h2>İtibar & PR Kampanyaları</h2>
-            <div id="pr-list" class="card-list"></div>
-          </div>
-          <div class="glass-card section-card">
-            <h2>Teknoloji & Akreditasyonlar</h2>
-            <div id="techs-list" class="card-list"></div>
-          </div>
-          <div class="glass-card section-card">
-            <h2>🏅 Başarımlar (Kalıcı Bonus)</h2>
-            <div id="achievements-list" class="card-list"></div>
-          </div>
-        </div>
-
-        <div class="sub-pane" id="sub-finance">
+        <div class="sub-pane" id="sub-economy">
           <div class="glass-card section-card">
             <h2>Döner Sermaye Dağılımı</h2>
             <div class="slider-group">
               <div class="slider-labels">
                 <span>Yatırım: <strong id="ratio-invest-label">%60</strong></span>
-                <span>Teşvik (Moral): <strong id="ratio-bonus-label">%40</strong></span>
+                <span>Teşvik: <strong id="ratio-bonus-label">%40</strong></span>
               </div>
               <input type="range" id="revolving-slider" min="20" max="90" value="60" />
             </div>
-          </div>
-
-          <div class="glass-card section-card">
-            <h2>🚑 Tıbbi Cihaz Kiralama & Filo</h2>
-            <div id="leases-list" class="card-list"></div>
           </div>
 
           <div class="glass-card section-card">
@@ -251,6 +223,11 @@
           </div>
 
           <div class="glass-card section-card">
+            <h2>🚑 Filo & Cihaz Kiralama</h2>
+            <div id="leases-list" class="card-list"></div>
+          </div>
+
+          <div class="glass-card section-card">
             <h2>Banka & Kredi</h2>
             <div id="bank-status"></div>
             <div class="btn-row">
@@ -260,38 +237,32 @@
           </div>
         </div>
 
-        <div class="sub-pane" id="sub-strategy">
+        <div class="sub-pane" id="sub-system">
           <div class="glass-card section-card">
-            <h2>📊 Hastane İstatistikleri</h2>
-            <div id="stats-summary-box" class="item-card"></div>
-          </div>
-          <div class="glass-card section-card">
-            <h2>🏛️ İdari Yetkiler (Liyakat Harcama)</h2>
+            <h2>🏛️ İdari Yetkiler (Liyakat)</h2>
             <div id="perks-list" class="card-list"></div>
           </div>
           <div class="glass-card section-card">
-            <h2>💾 Kayıt Yedekleme & Dosya</h2>
-            <div class="btn-row" style="margin-top:0;">
+            <h2>PR, Teknoloji & Başarımlar</h2>
+            <div id="pr-list" class="card-list"></div>
+            <div id="techs-list" class="card-list" style="margin-top:8px;"></div>
+            <div id="achievements-list" class="card-list" style="margin-top:8px;"></div>
+          </div>
+          <div class="glass-card section-card">
+            <h2>Hibeler, Politikalar & Lig</h2>
+            <div id="grants-list" class="card-list"></div>
+            <div id="policies-list" class="card-list" style="margin-top:8px;"></div>
+            <div id="rivals-list" class="card-list" style="margin-top:8px;"></div>
+          </div>
+          <div class="glass-card section-card">
+            <h2>📊 İstatistik & Holding</h2>
+            <div id="stats-summary-box" class="item-card" style="margin-bottom:8px;"></div>
+            <div id="prestige-container"></div>
+            <div class="btn-row">
               <button class="btn-secondary" id="btn-export-save">Kopyala</button>
-              <button class="btn-outline" id="btn-download-save">.json İndir</button>
+              <button class="btn-outline" id="btn-download-save">.json</button>
               <button class="btn-outline" id="btn-import-save">Yükle</button>
             </div>
-          </div>
-          <div class="glass-card section-card">
-            <h2>Sağlık Holdingi (Prestij)</h2>
-            <div id="prestige-container"></div>
-          </div>
-          <div class="glass-card section-card">
-            <h2>CB / Bakanlık Hibeleri</h2>
-            <div id="grants-list" class="card-list"></div>
-          </div>
-          <div class="glass-card section-card">
-            <h2>Sağlık Politikaları</h2>
-            <div id="policies-list" class="card-list"></div>
-          </div>
-          <div class="glass-card section-card">
-            <h2>Bölge Sıralaması</h2>
-            <div id="rivals-list" class="card-list"></div>
           </div>
           <div class="glass-card section-card">
             <h2>Olay Kaydı</h2>
@@ -301,7 +272,6 @@
       </section>
     </main>
 
-    <!-- 4 Sade Alt Sekme -->
     <nav class="glass-card bottom-nav">
       <button class="nav-btn active" data-tab="tab-overview">
         <span class="nav-icon">🏥</span>
@@ -322,7 +292,6 @@
     </nav>
   </div>
 
-  <!-- Kriz / İhale / Şikayet Modalı -->
   <div class="modal-overlay hidden" id="crisis-modal">
     <div class="glass-card modal-box">
       <span class="crisis-badge" id="crisis-category">KRİZ</span>
@@ -332,18 +301,17 @@
     </div>
   </div>
 
-  <!-- Gelişmiş Çevrimdışı Raporu Modalı -->
   <div class="modal-overlay hidden" id="offline-modal">
     <div class="glass-card modal-box" style="border-color: rgba(52,211,153,0.45);">
       <span class="crisis-badge" style="color:var(--emerald); background:rgba(52,211,153,0.15);">ÇEVRİMDIŞI RAPORU</span>
       <h2>Hoş Geldin Başhekim!</h2>
       <p id="offline-summary-text"></p>
-      <button class="btn-secondary" style="width:100%;" id="btn-close-offline">Harika, Devam Et</button>
+      <button class="btn-secondary" style="width:100%;" id="btn-close-offline">Devam Et</button>
     </div>
   </div>
 
-  <script src="data.js?v=13"></script>
-  <script src="game.js?v=13"></script>
+  <script src="data.js?v=14"></script>
+  <script src="game.js?v=14"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
