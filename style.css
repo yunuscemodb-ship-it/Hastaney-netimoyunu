@@ -74,9 +74,9 @@ body {
 .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
 
 button {
-  font-family: inherit; font-weight: 600; font-size: 0.84rem;
+  font-family: inherit; font-weight: 600; font-size: 0.82rem;
   border-radius: 12px; border: 1px solid transparent;
-  padding: 9px 12px; cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease;
+  padding: 8px 11px; cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease;
 }
 button:active:not(:disabled) { transform: scale(0.97); }
 button:disabled { opacity: 0.42; cursor: not-allowed; }
@@ -87,6 +87,7 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 }
 .btn-secondary { background: rgba(52, 211, 153, 0.16); color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); }
 .btn-outline { background: rgba(148, 163, 184, 0.08); color: var(--text); border-color: var(--border); }
+.btn-active-toggle { background: rgba(56, 189, 248, 0.2); color: var(--blue); border-color: rgba(56, 189, 248, 0.5); }
 
 .section-card { padding: 13px; margin-bottom: 10px; }
 .section-card h2 { margin: 0 0 6px; font-size: 0.98rem; }
@@ -147,9 +148,6 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 .triage-red { background: rgba(248, 113, 113, 0.16); color: #fecaca; border-color: rgba(248, 113, 113, 0.4); }
 .triage-yellow { background: rgba(251, 191, 36, 0.16); color: #fde68a; border-color: rgba(251, 191, 36, 0.4); }
 .triage-green { background: rgba(52, 211, 153, 0.16); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.4); }
-
-.slider-labels { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px; }
-input[type="range"] { width: 100%; accent-color: var(--emerald); }
 
 .map-wrapper { background: rgba(2, 6, 23, 0.7); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; }
 #turkey-map { width: 100%; height: auto; display: block; }
