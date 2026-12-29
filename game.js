@@ -1,6 +1,6 @@
-// game.js - Hastane Yönetimi Idle Motoru (v10 Full Edition)
+// game.js - Hastane Yönetimi Idle Motoru (v11)
 
-const SAVE_KEY = "hastane_yonetimi_idle_v10";
+const SAVE_KEY = "hastane_yonetimi_idle_v11";
 const DAY_DURATION_SEC = 20;
 
 const defaultState = (prestigeCount = 0) => ({
@@ -11,6 +11,7 @@ const defaultState = (prestigeCount = 0) => ({
   combo: 0,
   triageSolved: 0,
   debtFreeDays: 0,
+  energy: 100,
   selectedChief: null,
   soundEnabled: true,
   generalBudget: GAME_DATA.tiers[0].baseGeneralBudget,
@@ -28,12 +29,13 @@ const defaultState = (prestigeCount = 0) => ({
   selectedCityId: "izmir",
   departments: { polyclinic: 1, emergency: 1, lab: 0, inpatient: 0, surgery: 0, icu: 0, physio: 0, checkup: 0 },
   deptCondition: { polyclinic: 100, emergency: 100, lab: 100, inpatient: 100, surgery: 100, icu: 100, physio: 100, checkup: 100 },
-  staff: { doctor: 1, nurse: 2, support: 1 },
+  deptSpec: {},
+  staff: { doctor: 1, nurse: 2, support: 1, buyer: 0 },
   unlockedTechs: [],
   claimedMissions: [],
   selectedPolicies: {},
   claimedGrants: [],
-  logs: ["v10 Başladı! Ambulans Konvoyu, Klinik Şefi, Bakım ve Ses Efektleri aktif."],
+  logs: ["v11 Başladı! Ekip Enerjisi, İhaleler, Bölüm Uzmanlaşması ve Satın Alma Uzmanı aktif."],
   activeCrisis: null,
   lastTick: Date.now()
 });
@@ -43,7 +45,7 @@ let idlePaused = false;
 let gameSpeed = 1;
 let activeCase = null;
 let caseTimer = 14;
-let rushTimer = 0; // Ambulans konvoyu sayacı
+let rushTimer = 0;
 let toastTimeout = null;
 let audioCtx = null;
 
@@ -84,6 +86,8 @@ function loadState() {
     const p = JSON.parse(raw);
     return {
       ...defaultState(p.prestigeCount || 0), ...p,
+      energy: typeof p.energy === "number" ? p.energy : 100,
+      deptSpec: p.deptSpec || {},
       combo: p.combo || 0,
       triageSolved: p.triageSolved || 0,
       debtFreeDays: p.debtFreeDays || 0,
@@ -136,6 +140,10 @@ function getAchievementBonuses() {
     }
   }
   return { revBonus, triageBonus };
+}
+
+function getEnergyMult() {
+  return state.energy >= 50 ? 1.0 : (state.energy >= 25 ? 0.85 : 0.70);
 }
 
 function getPrestigeMult() { return 1 + (state.prestigeCount || 0) * 0.5; }
@@ -193,8 +201,16 @@ function getHospitalStats() {
     if (lvl <= 0) continue;
     const cond = (state.deptCondition[d.id] ?? 100) / 100;
     const eff = 0.65 + cond * 0.35;
-    deptCap += lvl * d.capacityPerLevel * eff;
-    deptRev += lvl * d.revPerLevel * eff;
+
+    let capMult = 1, revMult = 1;
+    const specId = state.deptSpec[d.id];
+    if (specId && GAME_DATA.specializations[d.id]) {
+      const sp = GAME_DATA.specializations[d.id].find(x => x.id === specId);
+      if (sp) { capMult = sp.capMult; revMult = sp.revMult; }
+    }
+
+    deptCap += lvl * d.capacityPerLevel * eff * capMult;
+    deptRev += lvl * d.revPerLevel * eff * revMult;
     deptCost += lvl * d.dailyCostPerLevel;
   }
   let staffCap = 0, staffRev = 0, staffCost = 0, staffMorale = 0;
@@ -215,7 +231,7 @@ function getHospitalStats() {
 
 function getModifiers() {
   const ach = getAchievementBonuses();
-  let revMult = getPrestigeMult() * (1 + ach.revBonus) * (state.selectedChief === "deputy_chief" ? 1.10 : 1);
+  let revMult = getPrestigeMult() * (1 + ach.revBonus) * (state.selectedChief === "deputy_chief" ? 1.10 : 1) * getEnergyMult();
   let costMult = state.selectedChief === "finance_chief" ? 0.88 : 1;
   let patMult = 1, dailyMorale = 0, meritPerDay = 1;
 
@@ -265,14 +281,21 @@ function getIncomePerSec() {
   };
 }
 
-function applyOfflineEarnings() {
+function checkOfflineReport() {
   const now = Date.now();
-  const elapsedSec = Math.min(3600 * 6, Math.floor((now - (state.lastTick || now)) / 1000));
-  if (elapsedSec >= 30) {
+  const elapsedSec = Math.min(3600 * 8, Math.floor((now - (state.lastTick || now)) / 1000));
+  if (elapsedSec >= 60) {
     const earned = getIncomePerSec().perSec * elapsedSec * 0.5;
     if (earned > 10) {
       state.revolvingFund += earned;
-      addLog(`Çevrimdışı kazanç (${Math.floor(elapsedSec / 60)} dk): +${formatMoney(earned)}`);
+      const mins = Math.floor(elapsedSec / 60);
+      const lowCond = Object.entries(state.deptCondition).filter(([id, c]) => (state.departments[id] || 0) > 0 && c < 80).length;
+      const el = document.getElementById("offline-summary-text");
+      if (el) {
+        el.innerHTML = `Sen yokken geçen <strong>${mins} dakika</strong> boyunca hastanende <strong>+${formatMoney(earned)}</strong> gelir elde edildi.${lowCond > 0 ? `<br/><br/>⚠️ <strong>${lowCond} bölüm</strong> bakım bekliyor.` : ""}`;
+        document.getElementById("offline-modal").classList.remove("hidden");
+      }
+      addLog(`Çevrimdışı kazanç (${mins} dk): +${formatMoney(earned)}`);
     }
   }
 }
@@ -314,6 +337,20 @@ function renderTopStats() {
   document.getElementById("calendar-display").textContent = `${getWeekDay()} • ${getSeason().name} • Gün ${state.day}`;
   document.getElementById("stat-per-sec").textContent = `+${formatMoney(idlePaused ? 0 : inc.perSec * gameSpeed)}`;
   document.getElementById("btn-sound").textContent = state.soundEnabled ? "🔊" : "🔇";
+
+  const eBar = document.getElementById("bar-energy");
+  const eLbl = document.getElementById("energy-label");
+  if (eBar && eLbl) {
+    const en = Math.round(state.energy);
+    eBar.style.width = `${en}%`;
+    eBar.className = `progress-fill ${en >= 50 ? "bg-emerald" : (en >= 25 ? "bg-amber" : "bg-red")}`;
+    eLbl.textContent = `%${en} ${en < 50 ? "(Yorgun)" : ""}`;
+  }
+
+  const buyerEl = document.getElementById("auto-buyer-status");
+  if (buyerEl) {
+    buyerEl.textContent = (state.staff.buyer || 0) > 0 ? `Oto Stok: Aktif (${state.staff.buyer})` : "Oto Stok: Kapalı";
+  }
 
   const rushBanner = document.getElementById("rush-banner");
   if (rushTimer > 0) {
@@ -517,11 +554,27 @@ function renderDepartments() {
     const cond = Math.round(state.deptCondition[d.id] ?? 100);
     const cost = getDeptCost(d);
     const repairCost = Math.round((100 - cond) * 120 * Math.max(1, lvl));
+    const specs = GAME_DATA.specializations[d.id];
+    const chosenSpecId = state.deptSpec[d.id];
+    let specHtml = "";
+
+    if (specs && lvl >= 3) {
+      if (chosenSpecId) {
+        const sp = specs.find(x => x.id === chosenSpecId);
+        specHtml = `<div class="sub-info text-emerald" style="margin-top:6px;">🌿 Uzmanlaşma: <strong>${sp ? sp.name : ""}</strong> (${sp ? sp.desc : ""})</div>`;
+      } else {
+        specHtml = `<div class="btn-row" style="margin-top:6px;">` +
+          specs.map(sp => `<button class="btn-outline" style="font-size:0.74rem;" onclick="chooseSpec('${d.id}','${sp.id}')">🌿 ${sp.name}<br/><span style="opacity:0.8;">${sp.desc}</span></button>`).join("") +
+          `</div>`;
+      }
+    }
+
     return `
       <div class="item-card">
         <h3>${d.name} <span class="text-blue">(Lv ${lvl}/${d.maxLevel})</span></h3>
         <p>${d.desc}</p>
         ${lvl > 0 ? `<div style="margin:6px 0;"><span class="sub-info">Kondisyon: %${cond}</span><div class="progress-bar"><div class="progress-fill ${cond > 60 ? "bg-emerald" : "bg-amber"}" style="width:${cond}%"></div></div></div>` : ""}
+        ${specHtml}
         <div class="btn-row">
           <button class="btn-secondary" ${lvl < d.maxLevel && state.revolvingFund >= cost ? "" : "disabled"} onclick="upgradeDept('${d.id}')">${lvl >= d.maxLevel ? "Maks" : `Yükselt (${formatMoney(cost)})`}</button>
           ${lvl > 0 && cond < 95 ? `<button class="btn-outline" ${state.revolvingFund >= repairCost ? "" : "disabled"} onclick="repairDept('${d.id}')">🔧 Bakım (${formatMoney(repairCost)})</button>` : ""}
@@ -608,7 +661,6 @@ function finishDay() {
   if (state.generalBudget >= inc.dailyFixedCost) state.generalBudget -= inc.dailyFixedCost;
   else { state.revolvingFund -= (inc.dailyFixedCost - state.generalBudget); state.generalBudget = 0; }
 
-  // Ekipman eskimesi
   for (const d of GAME_DATA.departments) {
     if ((state.departments[d.id] || 0) > 0) {
       state.deptCondition[d.id] = clamp((state.deptCondition[d.id] ?? 100) - 4, 25, 100);
@@ -617,6 +669,19 @@ function finishDay() {
 
   const stockUsed = clamp(Math.round(inc.dailyPatients * 0.1), 2, 12);
   state.stock = clamp(state.stock - stockUsed, 0, 100);
+
+  // Otomatik Satın Alma Uzmanı
+  if ((state.staff.buyer || 0) > 0 && state.stock < 40) {
+    const buyAmt = Math.min(60, 100 - state.stock);
+    const discount = Math.max(0.75, 1 - (state.staff.buyer * 0.05));
+    const cost = Math.round(buyAmt * state.stockPricePerUnit * discount);
+    if (state.revolvingFund >= cost) {
+      state.revolvingFund -= cost;
+      state.stock = clamp(state.stock + buyAmt, 0, 100);
+      addLog(`📦 Satın Alma Uzmanı +%${buyAmt} stok aldı (-${formatMoney(cost)}).`);
+    }
+  }
+
   if (state.stock <= 0) {
     state.satisfaction = clamp(state.satisfaction - 4, 0, 100);
     state.reputation = clamp(state.reputation - 2, 0, 100);
@@ -647,14 +712,13 @@ function finishDay() {
     addLog(`Yeni dönem! Genel Bütçe yenilendi.`);
   }
 
-  // Rastgele Ambulans Konvoyu (Rush Hour)
   if (rushTimer <= 0 && Math.random() < 0.22) {
     rushTimer = 15;
     playTone(660, 0.2, "triangle");
     addLog("🚑 AMBULANS KONVOYU! 15 saniye boyunca 2x gelir!");
   }
 
-  if (Math.random() < 0.08) {
+  if (Math.random() < 0.14) {
     state.activeCrisis = GAME_DATA.crisisCards[Math.floor(Math.random() * GAME_DATA.crisisCards.length)];
   }
   saveState();
@@ -664,6 +728,9 @@ function finishDay() {
 function gameTick() {
   if (idlePaused || state.activeCrisis) return;
   if (rushTimer > 0) rushTimer -= 1;
+
+  // Enerji tüketimi
+  state.energy = clamp(state.energy - (rushTimer > 0 ? 1.2 : 0.45) * gameSpeed, 0, 100);
 
   const inc = getIncomePerSec();
   state.revolvingFund += inc.perSec * gameSpeed;
@@ -691,6 +758,14 @@ function gameTick() {
 }
 
 // --- AKSİYONLAR ---
+
+window.chooseSpec = function(deptId, specId) {
+  state.deptSpec[deptId] = specId;
+  playTone(680, 0.15, "triangle");
+  addLog(`Bölüm uzmanlaşması seçildi!`);
+  spawnFloat("🌿 Uzmanlaşma Aktif!", "#34d399");
+  saveState(); renderAll();
+};
 
 window.handleTriage = function(choice, ev) {
   if (!activeCase) return;
@@ -868,7 +943,8 @@ window.resolveCrisis = function(idx) {
   if (ef.morale) state.morale = clamp(state.morale + ef.morale, 0, 100);
   if (ef.reputation) state.reputation = clamp(state.reputation + ef.reputation, 0, 100);
   if (ef.merit) state.merit += ef.merit;
-  addLog(`[KRİZ] ${c.result}`);
+  if (ef.energy) state.energy = clamp(state.energy + ef.energy, 0, 100);
+  addLog(`[KARAR] ${c.result}`);
   state.activeCrisis = null;
   saveState(); renderAll();
 };
@@ -906,11 +982,25 @@ window.selectPolicy = function(catId, optId) {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  applyOfflineEarnings();
+  checkOfflineReport();
   spawnNewCase();
   renderAll();
   setInterval(gameTick, 1000);
   setInterval(saveState, 10000);
+
+  document.getElementById("btn-close-offline")?.addEventListener("click", () => {
+    document.getElementById("offline-modal").classList.add("hidden");
+  });
+
+  document.getElementById("btn-coffee-break")?.addEventListener("click", () => {
+    if (state.revolvingFund < 2000) { alert("Yetersiz Döner Sermaye!"); return; }
+    state.revolvingFund -= 2000;
+    state.energy = 100;
+    state.morale = clamp(state.morale + 5, 0, 100);
+    playTone(640, 0.12);
+    spawnFloat("☕ Enerji %100!", "#34d399");
+    saveState(); renderTopStats();
+  });
 
   document.getElementById("btn-manual-treat").addEventListener("click", (e) => {
     const gain = Math.round(getHospitalStats().revPerPatient * getModifiers().revMult * getComboMult() * getRushMult());
@@ -935,7 +1025,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-toggle-idle").addEventListener("click", (e) => {
     idlePaused = !idlePaused;
     e.target.textContent = idlePaused ? "▶" : "⏸";
-    document.getElementById("shift-status").textContent = idlePaused ? "Duraklatıldı" : "Aktif";
+    document.getElementById("shift-status").textContent = idlePaused ? "Vardiya: Duraklatıldı" : "Vardiya: Aktif";
     renderTopStats();
   });
 
@@ -994,3 +1084,4 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
